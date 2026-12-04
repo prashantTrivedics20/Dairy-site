@@ -8,6 +8,15 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
+// ─── Request interceptor: add Authorization header ───────────────────────────
+api.interceptors.request.use(config => {
+  const token = localStorage.getItem('accessToken')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
 // ─── Response interceptor: auto-refresh on 401 ───────────────────────────────
 let isRefreshing = false
 let failedQueue: Array<{
@@ -42,12 +51,30 @@ api.interceptors.response.use(
       isRefreshing = true
 
       try {
-        await axios.post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true })
+        const refreshToken = localStorage.getItem('refreshToken')
+        const response = await axios.post(`${BASE_URL}/auth/refresh`, {}, { 
+          headers: {
+            'Authorization': `Bearer ${refreshToken}`
+          },
+          withCredentials: true 
+        })
+        
+        // Store new tokens
+        if (response.data.accessToken) {
+          localStorage.setItem('accessToken', response.data.accessToken)
+          api.defaults.headers.common['Authorization'] = `Bearer ${response.data.accessToken}`
+        }
+        if (response.data.refreshToken) {
+          localStorage.setItem('refreshToken', response.data.refreshToken)
+        }
+        
         processQueue(null)
         return api(originalRequest)
       } catch (refreshErr) {
         processQueue(refreshErr)
-        // Refresh failed: just reject, don't redirect (let component handle it)
+        // Refresh failed: clear tokens and reject
+        localStorage.removeItem('accessToken')
+        localStorage.removeItem('refreshToken')
         isRefreshing = false
         return Promise.reject(refreshErr)
       } finally {

@@ -36,11 +36,19 @@ export function useAuthState() {
 
     const checkAuth = async () => {
       try {
+        // Try to get token from localStorage
+        const token = localStorage.getItem('accessToken')
+        if (token) {
+          // Set the authorization header
+          api.defaults.headers.common['Authorization'] = `Bearer ${token}`
+        }
         const res = await api.get('/auth/me')
         setUser(res.data)
       } catch (err) {
         // No active session, that's fine - user will login
         setUser(null)
+        localStorage.removeItem('accessToken')
+        localStorage.removeItem('refreshToken')
       } finally {
         setLoading(false)
         setHasChecked(true)
@@ -53,6 +61,16 @@ export function useAuthState() {
   async function login(email: string, password: string): Promise<{ redirectTo: string }> {
     const res = await api.post('/auth/login', { email, password })
     setUser(res.data.user)
+    
+    // Store tokens in localStorage
+    if (res.data.accessToken) {
+      localStorage.setItem('accessToken', res.data.accessToken)
+      api.defaults.headers.common['Authorization'] = `Bearer ${res.data.accessToken}`
+    }
+    if (res.data.refreshToken) {
+      localStorage.setItem('refreshToken', res.data.refreshToken)
+    }
+    
     return { redirectTo: res.data.redirectTo }
   }
 
@@ -61,6 +79,9 @@ export function useAuthState() {
       await api.post('/auth/logout')
     } finally {
       setUser(null)
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('refreshToken')
+      delete api.defaults.headers.common['Authorization']
     }
   }
 
@@ -70,6 +91,8 @@ export function useAuthState() {
       setUser(res.data)
     } catch {
       setUser(null)
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('refreshToken')
     }
   }
 

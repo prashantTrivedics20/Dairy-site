@@ -143,6 +143,8 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
 
     res.json({
       ok: true,
+      accessToken,
+      refreshToken,
       user: {
         id:                 String(user._id),
         name:               user.name,
@@ -162,7 +164,16 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
 // ─── POST /api/auth/refresh ───────────────────────────────────────────────────
 router.post('/refresh', async (req: Request, res: Response): Promise<void> => {
   try {
-    const token = req.cookies?.refreshToken
+    // Try to get token from Authorization header or cookies
+    let token = req.cookies?.refreshToken
+    
+    if (!token) {
+      const authHeader = req.headers.authorization
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        token = authHeader.substring(7)
+      }
+    }
+    
     if (!token) {
       res.status(401).json({ error: 'Refresh token nahi mila. Login karo.' })
       return
@@ -189,7 +200,7 @@ router.post('/refresh', async (req: Request, res: Response): Promise<void> => {
     const newRefreshToken = makeRefreshToken(decoded.userId, decoded.role)
     setAuthCookies(res, newAccessToken, newRefreshToken)
 
-    res.json({ ok: true })
+    res.json({ ok: true, accessToken: newAccessToken, refreshToken: newRefreshToken })
   } catch {
     clearAuthCookies(res)
     res.status(401).json({ error: 'Session expire ho gaya. Login karo.' })
