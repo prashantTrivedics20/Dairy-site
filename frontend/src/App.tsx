@@ -31,6 +31,9 @@ import OwnerSupplierDetail from './pages/owner/SupplierDetail'
 import OwnerRetailCustomers from './pages/owner/RetailCustomers'
 import OwnerRetailCustomerDetail from './pages/owner/RetailCustomerDetail'
 
+// Landing page
+import Landing from './pages/Landing'
+
 function Loader() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-white">
@@ -51,6 +54,11 @@ export default function App() {
           <BrowserRouter>
           <Routes>
             {/* Public routes */}
+            <Route path="/" element={
+              auth.isLoggedIn
+                ? <Navigate to={auth.isAdmin ? '/admin' : '/dashboard'} replace />
+                : <Landing />
+            } />
             <Route path="/login" element={
               auth.isLoggedIn
                 ? <Navigate to={auth.isAdmin ? '/admin' : '/dashboard'} replace />
@@ -144,7 +152,9 @@ export default function App() {
 
             {/* Default redirects */}
             <Route path="/" element={
-              <Navigate to={auth.isLoggedIn ? (auth.isAdmin ? '/admin' : '/dashboard') : '/login'} replace />
+              auth.isLoggedIn
+                ? <Navigate to={auth.isAdmin ? '/admin' : '/dashboard'} replace />
+                : <Landing />
             } />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

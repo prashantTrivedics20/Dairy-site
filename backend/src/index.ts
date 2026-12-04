@@ -43,17 +43,25 @@ const corsOptions = {
     const allowedOrigins = [
       'http://localhost:5173',
       'http://localhost:3000',
+      'https://dairy-hisaab.vercel.app',
+      'https://*.vercel.app',
       process.env.FRONTEND_URL,
     ].filter(Boolean)
     
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.some(allowed => {
+      if (allowed.includes('*')) {
+        const regex = new RegExp(allowed.replace('*.', '.').replace(/\*/g, '.*'))
+        return regex.test(origin)
+      }
+      return allowed === origin
+    })) {
       callback(null, true)
     } else {
-      callback(new Error('CORS not allowed'))
+      callback(new Error('Not allowed by CORS'))
     }
   },
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }
 
