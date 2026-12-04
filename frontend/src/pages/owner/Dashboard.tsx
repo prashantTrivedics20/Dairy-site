@@ -1,0 +1,186 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
+import { api } from '../../lib/api'
+import PageHeader from '../../components/PageHeader'
+import { Users, IndianRupee, ArrowRight } from 'lucide-react'
+import { useState, useEffect } from 'react'
+
+export default function OwnerDashboard() {
+  const { user } = useAuth()
+  const [customerData, setCustomerData] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  // Fetch customers
+  const { data: customers = [] } = useQuery({
+    queryKey: ['customers'],
+    queryFn: async () => {
+      const res = await api.get('/customers')
+      return res.data
+    },
+  })
+
+  // Fetch ledger data for each customer with dynamic date range
+  useEffect(() => {
+    const fetchAllLedgers = async () => {
+      if (!customers || customers.length === 0) {
+        setCustomerData([])
+        setLoading(false)
+        return
+      }
+
+      setLoading(true)
+      try {
+        // Calculate date range: last 90 days
+        const today = new Date()
+        const ninetyDaysAgo = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000)
+        const fromDate = ninetyDaysAgo.toISOString().split('T')[0]
+        const toDate = today.toISOString().split('T')[0]
+
+        const ledgerPromises = customers.map((c: any) => 
+          api.get(`/customers/${c._id}/ledger?from=${fromDate}&to=${toDate}`)
+            .then(res => ({
+              ...c,
+              ledger: res.data
+            }))
+            .catch(err => {
+              console.error(`Error fetching ledger for ${c.name}:`, err)
+              return { ...c, ledger: null }
+            })
+        )
+        const data = await Promise.all(ledgerPromises)
+        setCustomerData(data)
+      } catch (err) {
+        console.error('Error fetching ledgers:', err)
+        setCustomerData([])
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchAllLedgers()
+  }, [customers])
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+      <PageHeader title="डेयरी डैशबोर्ड" subtitle={`स्वागत है ${user?.name}!`} />
+
+      <div className="max-w-7xl mx-auto p-6 space-y-6">
+        {/* Header Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <StatCard
+            icon={Users}
+            label="कुल ग्राहक"
+            value={customers.length || 0}
+            color="blue"
+          />
+          <StatCard
+            icon={IndianRupee}
+            label="कुल बकाया"
+            value={`₹${customerData.reduce((sum, c) => sum + (c.ledger?.summary?.outstandingBalance || 0), 0).toFixed(0)}`}
+            color="green"
+          />
+          <StatCard
+            icon={IndianRupee}
+            label="कुल दूध (इस महीने)"
+            value={`${customerData.reduce((sum, c) => sum + (c.ledger?.summary?.totalMilk || 0), 0).toFixed(1)}L`}
+            color="emerald"
+          />
+        </div>
+
+        {/* Customers List with their Data */}
+        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">सभी ग्राहक और उनके खाते</h2>
+          <p className="text-slate-600 mb-6">प्रत्येक ग्राहक पर क्लिक करके उनका पूरा खाता देखें (डिलीवरी, आइटम, भुगतान, बैलेंस)</p>
+          
+          {loading ? (
+            <div className="text-center py-8 text-slate-500">लोड हो रहा है...</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50">
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">ग्राहक</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">फोन</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">कुल दूध</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">दूध राशि</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">वस्तु काटी</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">भुगतान</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">बैलेंस</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {customerData.map((customer: any) => {
+                    const ledger = customer.ledger?.summary || {}
+                    const balance = ledger.outstandingBalance || 0
+                    const balanceColor = balance > 0 ? 'text-green-600' : balance < 0 ? 'text-red-600' : 'text-slate-600'
+                    
+                    return (
+                      <tr key={customer._id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                        <td className="py-3 px-4 font-medium text-slate-900">{customer.name}</td>
+                        <td className="py-3 px-4 text-slate-600">{customer.phone || '-'}</td>
+                        <td className="py-3 px-4 font-semibold text-blue-600">{(ledger.totalMilk || 0).toFixed(1)}L</td>
+                        <td className="py-3 px-4 font-semibold text-blue-600">₹{(ledger.totalMilkAmount || 0).toFixed(0)}</td>
+                        <td className="py-3 px-4 font-semibold text-orange-600">₹{(ledger.totalItemsIssued || 0).toFixed(0)}</td>
+                        <td className="py-3 px-4 font-semibold text-green-600">₹{(ledger.totalPayments || 0).toFixed(0)}</td>
+                        <td className={`py-3 px-4 font-bold ${balanceColor}`}>₹{Math.abs(balance).toFixed(0)}</td>
+                        <td className="py-3 px-4">
+                          <Link
+                            to={`/dashboard/customers/${customer._id}`}
+                            className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-medium text-sm bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded"
+                          >
+                            खाता देखें
+                            <ArrowRight className="w-4 h-4" />
+                          </Link>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+              {customerData.length === 0 && (
+                <div className="text-center py-12 text-slate-500">
+                  <p className="mb-4">कोई ग्राहक नहीं</p>
+                  <Link to="/dashboard/customers" className="text-blue-600 hover:underline font-medium">
+                    नया ग्राहक जोड़ें
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Info Box */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-blue-900 mb-2">सब कुछ Customer के अंदर है</h3>
+          <p className="text-blue-800">
+            प्रत्येक ग्राहक पर क्लिक करें और उनके पूरे खाते को देखें - डिलीवरी, वस्तुएं, भुगतान, और रनिंग बैलेंस। 
+            सब कुछ एक जगह है, कोई global pages नहीं।
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function StatCard({ icon: Icon, label, value, color }: any) {
+  const colorMap: Record<string, string> = {
+    blue: 'from-blue-50 to-blue-100 text-blue-600 border-blue-200',
+    green: 'from-green-50 to-green-100 text-green-600 border-green-200',
+    emerald: 'from-emerald-50 to-emerald-100 text-emerald-600 border-emerald-200',
+    purple: 'from-purple-50 to-purple-100 text-purple-600 border-purple-200',
+  }
+
+  return (
+    <div className={`bg-gradient-to-br ${colorMap[color]} border rounded-lg p-6`}>
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium text-slate-600">{label}</p>
+          <p className="text-2xl font-bold text-slate-900 mt-2">{value}</p>
+        </div>
+        <Icon className="w-8 h-8 opacity-20" />
+      </div>
+    </div>
+  )
+}

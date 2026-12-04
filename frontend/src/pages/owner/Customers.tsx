@@ -1,0 +1,427 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { api } from '../../lib/api'
+import PageHeader from '../../components/PageHeader'
+import { Button } from '../../components/ui/Button'
+import { Input } from '../../components/ui/Input'
+import { Plus, Eye } from 'lucide-react'
+import { useToast } from '../../components/ui/Toast'
+
+export default function Customers() {
+  const [showForm, setShowForm] = useState(false)
+  const [editId, setEditId] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const { showToast } = useToast()
+  const queryClient = useQueryClient()
+
+  const [formData, setFormData] = useState({
+    name: '',
+    code: '',
+    phone: '',
+    village: '',
+    animalType: 'cow',
+    customerType: 'milk_provider',
+    openingBalance: '',
+    upiId: '',
+    bankName: '',
+    accountNumber: '',
+    ifsc: '',
+  })
+
+  // Fetch customers
+  const { data: customers = [], isLoading } = useQuery({
+    queryKey: ['customers'],
+    queryFn: async () => {
+      const res = await api.get('/customers')
+      return res.data
+    },
+  })
+
+  // Filter customers based on search
+  const filteredCustomers = customers.filter((c: any) =>
+    c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    c.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (c.phone && c.phone.includes(searchQuery))
+  )
+
+  // Add/Update mutation
+  const mutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      if (editId) {
+        return api.patch(`/customers/${editId}`, data)
+      } else {
+        return api.post('/customers', data)
+      }
+    },
+    onSuccess: () => {
+      showToast('success', editId ? 'ग्राहक अपडेट हो गया' : 'ग्राहक जोड़ा गया')
+      queryClient.invalidateQueries({ queryKey: ['customers'] })
+      setShowForm(false)
+      setEditId(null)
+      setFormData({ 
+        name: '', 
+        code: '',
+        phone: '', 
+        village: '',
+        animalType: 'cow',
+        customerType: 'milk_provider',
+        openingBalance: '',
+        upiId: '',
+        bankName: '',
+        accountNumber: '',
+        ifsc: '',
+      })
+    },
+    onError: (err: any) => {
+      showToast('error', err.response?.data?.error || 'कुछ गड़बड़ हुई')
+    },
+  })
+
+  // Delete mutation with confirmation
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => api.delete(`/customers/${id}`),
+    onSuccess: () => {
+      showToast('success', 'ग्राहक हटा दिया गया। उनका सभी data/credit भी डिलीट हो गया।')
+      queryClient.invalidateQueries({ queryKey: ['customers'] })
+    },
+    onError: (err: any) => {
+      showToast('error', err.response?.data?.error || 'ग्राहक नहीं हटाया जा सका')
+    },
+  })
+
+  const handleEdit = (customer: any) => {
+    setFormData({
+      name: customer.name,
+      code: customer.code || '',
+      phone: customer.phone || '',
+      village: customer.village || '',
+      animalType: customer.animalType || 'cow',
+      customerType: customer.customerType || 'milk_provider',
+      openingBalance: customer.openingBalance ? (customer.openingBalance / 100).toString() : '',
+      upiId: customer.upiId || '',
+      bankName: customer.bankName || '',
+      accountNumber: customer.accountNumber || '',
+      ifsc: customer.ifsc || '',
+    })
+    setEditId(customer._id)
+    setShowForm(true)
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!formData.name.trim()) {
+      showToast('error', 'नाम जरूरी है')
+      return
+    }
+    mutation.mutate({
+      name: formData.name,
+      code: formData.code || `C${Date.now().toString().slice(-4)}`, // Auto-generate if not provided
+      phone: formData.phone,
+      village: formData.village,
+      animalType: formData.animalType,
+      customerType: formData.customerType,
+      openingBalance: formData.openingBalance ? Math.round(parseFloat(formData.openingBalance) * 100) : 0,
+      upiId: formData.upiId,
+      bankName: formData.bankName,
+      accountNumber: formData.accountNumber,
+      ifsc: formData.ifsc,
+    } as any)
+  }
+
+  const handleDeleteClick = (customer: any) => {
+    if (window.confirm(`⚠️ ${customer.name} को delete करेंगे? सभी data/credit DELETE हो जाएगा और recover नहीं हो सकता।\n\nक्या आप सुनिश्चित हैं?`)) {
+      deleteMutation.mutate(customer._id)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <PageHeader
+        title="ग्राहक प्रबंधन"
+        subtitle="अपने सभी दूध ग्राहकों को प्रबंधित करें"
+      />
+
+      <div className="max-w-6xl mx-auto p-6">
+        {/* Header with Add Button */}
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold text-slate-900">ग्राहक सूची</h2>
+          <Button
+            onClick={() => {
+              setShowForm(true)
+              setEditId(null)
+              setFormData({ 
+                name: '', 
+                code: '',
+                phone: '', 
+                village: '',
+                animalType: 'cow',
+                customerType: 'milk_provider',
+                openingBalance: '',
+                upiId: '',
+                bankName: '',
+                accountNumber: '',
+                ifsc: '',
+              })
+            }}
+            className="bg-green-600 hover:bg-green-700 text-white"
+          >
+            <Plus className="w-5 h-5" />
+            नया ग्राहक जोड़ें
+          </Button>
+        </div>
+
+        {/* Search Bar */}
+        <div className="mb-6">
+          <Input
+            label="ग्राहक खोजें"
+            type="text"
+            placeholder="नाम, कोड, या फोन नंबर से खोजें..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        {/* Add/Edit Form */}
+        {showForm && (
+          <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
+            <h3 className="text-lg font-semibold mb-4">
+              {editId ? 'ग्राहक संपादित करें' : 'नया ग्राहक जोड़ें'}
+            </h3>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Customer Type Selection */}
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <label className="block text-sm font-semibold text-slate-900 mb-3">👤 ग्राहक का प्रकार *</label>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <label className="flex items-center p-3 border-2 rounded-lg cursor-pointer transition-colors" style={{borderColor: formData.customerType === 'milk_provider' ? '#16a34a' : '#e2e8f0'}}>
+                    <input
+                      type="radio"
+                      value="milk_provider"
+                      checked={formData.customerType === 'milk_provider'}
+                      onChange={(e) => setFormData({ ...formData, customerType: e.target.value })}
+                      className="mr-2"
+                    />
+                    <span className="text-sm font-medium">🐄 दूध देने वाला (Farmer)</span>
+                  </label>
+                  <label className="flex items-center p-3 border-2 rounded-lg cursor-pointer transition-colors" style={{borderColor: formData.customerType === 'milk_buyer' ? '#16a34a' : '#e2e8f0'}}>
+                    <input
+                      type="radio"
+                      value="milk_buyer"
+                      checked={formData.customerType === 'milk_buyer'}
+                      onChange={(e) => setFormData({ ...formData, customerType: e.target.value })}
+                      className="mr-2"
+                    />
+                    <span className="text-sm font-medium">🛒 दूध लेने वाला (Buyer)</span>
+                  </label>
+                  <label className="flex items-center p-3 border-2 rounded-lg cursor-pointer transition-colors" style={{borderColor: formData.customerType === 'both' ? '#16a34a' : '#e2e8f0'}}>
+                    <input
+                      type="radio"
+                      value="both"
+                      checked={formData.customerType === 'both'}
+                      onChange={(e) => setFormData({ ...formData, customerType: e.target.value })}
+                      className="mr-2"
+                    />
+                    <span className="text-sm font-medium">🔄 दोनों (Supplier)</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Basic Info */}
+              <div className="border-t pt-4">
+                <h4 className="font-semibold text-slate-900 mb-3">📋 बुनियादी जानकारी</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Input
+                    label="नाम *"
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    required
+                  />
+                  <Input
+                    label="कोड (Optional - Auto-generated)"
+                    type="text"
+                    placeholder="जैसे: 101, SUP-001"
+                    value={formData.code}
+                    onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                  />
+                  <Input
+                    label="फोन नंबर"
+                    type="tel"
+                    placeholder="10 digits"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  />
+                  <Input
+                    label="गाँव"
+                    type="text"
+                    value={formData.village}
+                    onChange={(e) => setFormData({ ...formData, village: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              {/* Animal Type (only for milk providers) */}
+              {(formData.customerType === 'milk_provider' || formData.customerType === 'both') && (
+                <div className="border-t pt-4">
+                  <h4 className="font-semibold text-slate-900 mb-3">🐄 पशु का प्रकार</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {[
+                      { value: 'cow', label: '🐄 गाय (Cow)' },
+                      { value: 'buffalo', label: '🐃 भैंस (Buffalo)' },
+                      { value: 'mixed', label: '🔄 मिश्रित (Mixed)' }
+                    ].map((type) => (
+                      <label key={type.value} className="flex items-center p-3 border-2 rounded-lg cursor-pointer" style={{borderColor: formData.animalType === type.value ? '#3b82f6' : '#e2e8f0'}}>
+                        <input
+                          type="radio"
+                          value={type.value}
+                          checked={formData.animalType === type.value}
+                          onChange={(e) => setFormData({ ...formData, animalType: e.target.value })}
+                          className="mr-2"
+                        />
+                        <span className="text-sm font-medium">{type.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Payment Details */}
+              <div className="border-t pt-4">
+                <h4 className="font-semibold text-slate-900 mb-3">🏦 भुगतान विवरण</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Input
+                    label="UPI ID"
+                    type="text"
+                    placeholder="user@paytm"
+                    value={formData.upiId}
+                    onChange={(e) => setFormData({ ...formData, upiId: e.target.value })}
+                  />
+                  <Input
+                    label="बैंक का नाम"
+                    type="text"
+                    placeholder="जैसे: HDFC, ICICI"
+                    value={formData.bankName}
+                    onChange={(e) => setFormData({ ...formData, bankName: e.target.value })}
+                  />
+                  <Input
+                    label="खाता नंबर"
+                    type="text"
+                    placeholder="Account Number"
+                    value={formData.accountNumber}
+                    onChange={(e) => setFormData({ ...formData, accountNumber: e.target.value })}
+                  />
+                  <Input
+                    label="IFSC कोड"
+                    type="text"
+                    placeholder="जैसे: HDFC0001234"
+                    value={formData.ifsc}
+                    onChange={(e) => setFormData({ ...formData, ifsc: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              {/* Form Actions */}
+              <div className="flex gap-2 border-t pt-4">
+                <Button
+                  type="submit"
+                  disabled={mutation.isPending}
+                  className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
+                >
+                  {mutation.isPending ? 'सहेजा जा रहा है...' : editId ? '✓ अपडेट करें' : '✓ ग्राहक जोड़ें'}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setShowForm(false)
+                    setEditId(null)
+                    setFormData({ 
+                      name: '', 
+                      code: '',
+                      phone: '', 
+                      village: '',
+                      animalType: 'cow',
+                      customerType: 'milk_provider',
+                      openingBalance: '',
+                      upiId: '',
+                      bankName: '',
+                      accountNumber: '',
+                      ifsc: '',
+                    })
+                  }}
+                  className="bg-gray-300 hover:bg-gray-400 text-slate-900 px-6"
+                >
+                  रद्द करें
+                </Button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Grid View - Better for showing all details */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          {isLoading ? (
+            <div className="col-span-full text-center py-12 text-slate-500">लोड हो रहा है...</div>
+          ) : filteredCustomers.length === 0 ? (
+            <div className="col-span-full text-center py-12 text-slate-500">
+              {searchQuery ? 'कोई मेल नहीं मिला।' : 'कोई ग्राहक नहीं।'}
+              {!searchQuery && (
+                <button
+                  onClick={() => setShowForm(true)}
+                  className="text-blue-600 hover:underline font-medium mt-2 block"
+                >
+                  पहला जोड़ें
+                </button>
+              )}
+            </div>
+          ) : (
+            filteredCustomers.map((customer: any) => (
+              <div
+                key={customer._id}
+                className="bg-white rounded-lg shadow-md border border-slate-200 p-4 hover:shadow-lg transition-shadow"
+              >
+                <div className="flex justify-between items-start mb-3">
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-900">{customer.name}</h3>
+                    <p className="text-xs text-slate-600">कोड: {customer.code}</p>
+                  </div>
+                  <span className="inline-block px-2 py-1 rounded text-xs font-semibold" style={{
+                    backgroundColor: customer.customerType === 'milk_provider' ? '#dbeafe' : customer.customerType === 'milk_buyer' ? '#fef3c7' : '#d1fae5',
+                    color: customer.customerType === 'milk_provider' ? '#0369a1' : customer.customerType === 'milk_buyer' ? '#a16207' : '#065f46'
+                  }}>
+                    {customer.customerType === 'milk_provider' ? '🐄' : customer.customerType === 'milk_buyer' ? '🛒' : '🔄'}
+                  </span>
+                </div>
+
+                {customer.phone && <p className="text-sm text-slate-600 mb-1">📞 {customer.phone}</p>}
+                {customer.village && <p className="text-sm text-slate-600 mb-3">📍 {customer.village}</p>}
+
+                {/* Action Buttons */}
+                <div className="flex gap-2">
+                  <Link
+                    to={`/dashboard/customers/${customer._id}`}
+                    className="flex-1 p-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium flex items-center justify-center gap-2 text-sm"
+                  >
+                    <Eye className="w-4 h-4" />
+                    विवरण
+                  </Link>
+                  <button
+                    onClick={() => handleEdit(customer)}
+                    className="flex-1 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium text-sm"
+                  >
+                    ✏️ Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteClick(customer)}
+                    className="flex-1 p-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium text-sm"
+                  >
+                    🗑️ Delete
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
