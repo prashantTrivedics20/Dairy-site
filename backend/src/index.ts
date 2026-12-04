@@ -49,7 +49,7 @@ const corsOptions = {
     ].filter(Boolean)
     
     if (!origin || allowedOrigins.some(allowed => {
-      if (allowed.includes('*')) {
+      if (allowed?.includes('*')) {
         const regex = new RegExp(allowed.replace('*.', '.').replace(/\*/g, '.*'))
         return regex.test(origin)
       }
