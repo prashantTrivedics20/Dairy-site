@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { useTranslation } from '../../hooks/useTranslation'
 import PageHeader from '../../components/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -8,6 +9,7 @@ import { Download, BarChart3 } from 'lucide-react'
 import { useToast } from '../../components/ui/Toast'
 
 export default function Reports() {
+  const { t } = useTranslation()
   const { showToast } = useToast()
   const [reportType, setReportType] = useState<'deliveries' | 'payments' | 'customers'>('deliveries')
   const [filters, setFilters] = useState({
@@ -57,17 +59,17 @@ export default function Reports() {
       link.click()
       document.body.removeChild(link)
 
-      showToast('success', 'रिपोर्ट डाउनलोड हुई')
+      showToast('success', t('reports.downloaded'))
     } catch (error) {
-      showToast('error', 'डाउनलोड विफल')
+      showToast('error', t('reports.download_failed'))
     }
   }
 
   return (
     <div className="min-h-screen bg-slate-50">
       <PageHeader
-        title="रिपोर्ट & विश्लेषण"
-        subtitle="डेटा निर्यात और सारांश देखें"
+        title={t('reports.title')}
+        subtitle={t('reports.subtitle')}
       />
 
       <div className="max-w-6xl mx-auto p-6">
@@ -77,7 +79,7 @@ export default function Reports() {
             <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-600">कुल ग्राहक</p>
+                  <p className="text-sm text-slate-600">{t('reports.total_customers')}</p>
                   <p className="text-2xl font-bold text-slate-900 mt-2">{summary.totalCustomers}</p>
                 </div>
               </div>
@@ -86,7 +88,7 @@ export default function Reports() {
             <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-600">कुल मात्रा</p>
+                  <p className="text-sm text-slate-600">{t('reports.total_quantity')}</p>
                   <p className="text-2xl font-bold text-slate-900 mt-2">{summary.totalQuantity}L</p>
                 </div>
               </div>
@@ -95,7 +97,7 @@ export default function Reports() {
             <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-600">बकाया राशि</p>
+                  <p className="text-sm text-slate-600">{t('reports.balance_due')}</p>
                   <p className="text-2xl font-bold text-red-600 mt-2">₹{summary.balanceDue}</p>
                 </div>
               </div>
@@ -104,7 +106,7 @@ export default function Reports() {
             <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-600">कुल डिलीवरी</p>
+                  <p className="text-sm text-slate-600">{t('reports.total_deliveries')}</p>
                   <p className="text-2xl font-bold text-slate-900 mt-2">{summary.totalDeliveries}</p>
                 </div>
               </div>
@@ -113,7 +115,7 @@ export default function Reports() {
             <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-600">कुल विक्रय</p>
+                  <p className="text-sm text-slate-600">{t('reports.total_sales')}</p>
                   <p className="text-2xl font-bold text-green-600 mt-2">₹{summary.totalDeliveryAmount}</p>
                 </div>
               </div>
@@ -122,7 +124,7 @@ export default function Reports() {
             <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-600">कुल भुगतान</p>
+                  <p className="text-sm text-slate-600">{t('reports.total_payments')}</p>
                   <p className="text-2xl font-bold text-blue-600 mt-2">₹{summary.totalPaymentAmount}</p>
                 </div>
               </div>
@@ -134,13 +136,13 @@ export default function Reports() {
         <div className="bg-white rounded-lg shadow-md border border-slate-200 p-6 mb-6">
           <div className="flex items-center gap-2 mb-6">
             <BarChart3 className="w-6 h-6 text-blue-600" />
-            <h2 className="text-xl font-bold text-slate-900">रिपोर्ट निर्यात करें</h2>
+            <h2 className="text-xl font-bold text-slate-900">{t('reports.export_title')}</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             {/* Report Type Selection */}
             <div className="form-group md:col-span-4">
-              <label className="form-label">रिपोर्ट का प्रकार</label>
+              <label className="form-label">{t('reports.report_type')}</label>
               <div className="flex gap-2 flex-wrap">
                 <button
                   onClick={() => setReportType('deliveries')}
@@ -150,7 +152,7 @@ export default function Reports() {
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
-                  डिलीवरी
+                  {t('reports.deliveries')}
                 </button>
                 <button
                   onClick={() => setReportType('payments')}
@@ -160,7 +162,7 @@ export default function Reports() {
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
-                  भुगतान
+                  {t('reports.payments')}
                 </button>
                 <button
                   onClick={() => setReportType('customers')}
@@ -170,7 +172,7 @@ export default function Reports() {
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
-                  ग्राहक
+                  {t('reports.customers')}
                 </button>
               </div>
             </div>
@@ -179,13 +181,13 @@ export default function Reports() {
             {reportType !== 'customers' && (
               <>
                 <Input
-                  label="शुरुआत की तारीख"
+                  label={t('reports.start_date')}
                   type="date"
                   value={filters.startDate}
                   onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
                 />
                 <Input
-                  label="अंत की तारीख"
+                  label={t('reports.end_date')}
                   type="date"
                   value={filters.endDate}
                   onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
@@ -196,13 +198,13 @@ export default function Reports() {
             {/* Customer Filter */}
             {reportType !== 'customers' && (
               <div className="form-group">
-                <label className="form-label">ग्राहक (optional)</label>
+                <label className="form-label">{t('reports.customer_filter')}</label>
                 <select
                   value={filters.customerId}
                   onChange={(e) => setFilters({ ...filters, customerId: e.target.value })}
                   className="input"
                 >
-                  <option value="">सभी</option>
+                  <option value="">{t('common.all')}</option>
                   {customers.map((c: any) => (
                     <option key={c._id} value={c._id}>{c.name} ({c.code})</option>
                   ))}
@@ -216,16 +218,15 @@ export default function Reports() {
             className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-2"
           >
             <Download className="w-5 h-5" />
-            CSV में निर्यात करें
+            {t('reports.export_csv')}
           </Button>
         </div>
 
         {/* Information */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h3 className="font-semibold text-blue-900 mb-2">📊 CSV निर्यात क्या है?</h3>
+          <h3 className="font-semibold text-blue-900 mb-2">📊 {t('reports.csv_title')}</h3>
           <p className="text-sm text-blue-800">
-            CSV (Comma-Separated Values) फाइल एक text फाइल है जिसे Excel, Google Sheets, और अन्य applications में खोला जा सकता है।
-            आप अपनी रिपोर्ट को download करके Excel में analyze कर सकते हैं।
+            {t('reports.csv_desc')}
           </p>
         </div>
       </div>

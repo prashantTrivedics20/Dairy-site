@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { useTranslation } from '../../hooks/useTranslation'
 import PageHeader from '../../components/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -8,6 +9,7 @@ import { useState } from 'react'
 import { useToast } from '../../components/ui/Toast'
 
 export default function Payments() {
+  const { t } = useTranslation()
   const [filterCustomer, setFilterCustomer] = useState('')
   const [filterMonth, setFilterMonth] = useState(new Date().toISOString().slice(0, 7))
   const [showPaymentForm, setShowPaymentForm] = useState(false)
@@ -57,7 +59,7 @@ export default function Payments() {
         amount: parseFloat(data.amount),
       }),
     onSuccess: () => {
-      showToast('success', 'भुगतान record हुआ')
+      showToast('success', t('payment.recorded'))
       queryClient.invalidateQueries({ queryKey: ['payments'] })
       queryClient.invalidateQueries({ queryKey: ['payments-summary'] })
       setShowPaymentForm(false)
@@ -70,7 +72,7 @@ export default function Payments() {
       })
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'भुगतान record विफल')
+      showToast('error', err.response?.data?.error || t('common.error'))
     },
   })
 
@@ -78,7 +80,7 @@ export default function Payments() {
   const deletePaymentMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/payments/${id}`),
     onSuccess: () => {
-      showToast('success', 'भुगतान हटाया गया')
+      showToast('success', t('payment.deleted'))
       queryClient.invalidateQueries({ queryKey: ['payments'] })
       queryClient.invalidateQueries({ queryKey: ['payments-summary'] })
     },
@@ -91,8 +93,8 @@ export default function Payments() {
   return (
     <div className="min-h-screen bg-slate-50">
       <PageHeader
-        title="भुगतान ट्रैकिंग"
-        subtitle="ग्राहकों के भुगतान को प्रबंधित करें"
+        title={t('payment.title')}
+        subtitle={t('payment.subtitle')}
       />
 
       <div className="max-w-6xl mx-auto p-6">
@@ -101,7 +103,7 @@ export default function Payments() {
           <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">कुल बकाया</p>
+                <p className="text-sm text-slate-600">{t('payment.total_due')}</p>
                 <p className="text-3xl font-bold text-red-600 mt-2">₹{(summary?.totalDue || 0).toFixed(2)}</p>
               </div>
               <AlertCircle className="w-8 h-8 text-red-500" />
@@ -111,7 +113,7 @@ export default function Payments() {
           <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">कुल प्राप्त</p>
+                <p className="text-sm text-slate-600">{t('payment.total_collected')}</p>
                 <p className="text-3xl font-bold text-green-600 mt-2">₹{(summary?.totalCollected || 0).toFixed(2)}</p>
               </div>
               <TrendingUp className="w-8 h-8 text-green-500" />
@@ -121,7 +123,7 @@ export default function Payments() {
           <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">इस महीने की कमाई</p>
+                <p className="text-sm text-slate-600">{t('payment.monthly_earning')}</p>
                 <p className="text-3xl font-bold text-blue-600 mt-2">₹{(summary?.monthlyEarnings || 0).toFixed(2)}</p>
               </div>
               <CreditCard className="w-8 h-8 text-blue-500" />
@@ -137,13 +139,13 @@ export default function Payments() {
               onChange={(e) => setFilterCustomer(e.target.value)}
               className="input max-w-xs"
             >
-              <option value="">सभी ग्राहक</option>
+              <option value="">{t('payment.filter_customer')}</option>
               {customers.map((c: any) => (
                 <option key={c._id} value={c._id}>{c.name} ({c.code})</option>
               ))}
             </select>
             <Input
-              label="महीना"
+              label={t('payment.month')}
               type="month"
               value={filterMonth}
               onChange={(e) => setFilterMonth(e.target.value)}
@@ -154,19 +156,19 @@ export default function Payments() {
             className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-2"
           >
             <Plus className="w-5 h-5" />
-            भुगतान जोड़ें
+            {t('payment.add_payment')}
           </Button>
         </div>
 
         {/* Payment Form */}
         {showPaymentForm && (
           <div className="bg-white rounded-lg shadow-md border border-slate-200 p-6 mb-6">
-            <h3 className="text-lg font-semibold mb-4">भुगतान Record करें</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('payment.record')}</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 if (!paymentForm.customerId || !paymentForm.amount) {
-                  showToast('error', 'ग्राहक और राशि जरूरी हैं')
+                  showToast('error', t('validation.select_customer'))
                   return
                 }
                 createPaymentMutation.mutate(paymentForm)
@@ -175,59 +177,58 @@ export default function Payments() {
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="form-group">
-                  <label className="form-label">ग्राहक</label>
+                  <label className="form-label">{t('customer.detail_header')}</label>
                   <select
                     value={paymentForm.customerId}
                     onChange={(e) => setPaymentForm({ ...paymentForm, customerId: e.target.value })}
                     className="input"
                     required
                   >
-                    <option value="">चुनें...</option>
+                    <option value="">{t('delivery.customer_ph')}</option>
                     {customers.map((c: any) => (
                       <option key={c._id} value={c._id}>{c.name} ({c.code})</option>
                     ))}
                   </select>
                 </div>
                 <Input
-                  label="राशि (₹)"
+                  label={`${t('common.amount')} (₹)`}
                   type="number"
                   step="0.01"
                   value={paymentForm.amount}
                   onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
                   required
-                  placeholder="जैसे: 500"
+                  placeholder={t('payment.amount_ph')}
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="form-group">
-                  <label className="form-label">भुगतान विधि</label>
+                  <label className="form-label">{t('payment.method')}</label>
                   <select
                     value={paymentForm.method}
                     onChange={(e) => setPaymentForm({ ...paymentForm, method: e.target.value as any })}
                     className="input"
                   >
-                    <option value="cash">नकद</option>
-                    <option value="upi">UPI</option>
-                    <option value="bank">बैंक ट्रांसफर</option>
-                    <option value="other">अन्य</option>
+                    <option value="cash">{t('payment.cash')}</option>
+                    <option value="upi">{t('payment.upi')}</option>
+                    <option value="bank">{t('payment.bank_transfer')}</option>
+                    <option value="other">{t('payment.other')}</option>
                   </select>
                 </div>
                 <Input
-                  label="संदर्भ (Ref. No.)"
+                  label={t('payment.reference')}
                   type="text"
                   value={paymentForm.reference}
                   onChange={(e) => setPaymentForm({ ...paymentForm, reference: e.target.value })}
-                  placeholder="जैसे: TXN123456"
+                  placeholder={t('payment.ref_ph')}
                 />
               </div>
 
               <Input
-                label="नोट्स"
+                label={t('common.note')}
                 type="text"
                 value={paymentForm.notes}
                 onChange={(e) => setPaymentForm({ ...paymentForm, notes: e.target.value })}
-                placeholder="अतिरिक्त जानकारी..."
               />
 
               <div className="flex gap-2">
@@ -236,14 +237,14 @@ export default function Payments() {
                   disabled={createPaymentMutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                 >
-                  {createPaymentMutation.isPending ? 'Save हो रहा है...' : 'Save करें'}
+                  {createPaymentMutation.isPending ? t('common.updating') : t('common.save')}
                 </Button>
                 <Button
                   type="button"
                   onClick={() => setShowPaymentForm(false)}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 flex-1"
                 >
-                  रद्द करें
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -256,25 +257,25 @@ export default function Payments() {
             <table className="w-full">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">ग्राहक</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">राशि</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">विधि</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">संदर्भ</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">तारीख</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">कार्य</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.customer')}</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.amount')}</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.method')}</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.ref')}</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.date')}</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.action')}</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-8 text-center text-slate-500">
-                      लोड हो रहा है...
+                      {t('common.loading')}
                     </td>
                   </tr>
                 ) : filteredPayments.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-8 text-center text-slate-500">
-                      कोई भुगतान नहीं
+                      {t('payment.no_records')}
                     </td>
                   </tr>
                 ) : (
@@ -285,7 +286,7 @@ export default function Payments() {
                       </td>
                       <td className="px-6 py-4 font-semibold text-slate-900">₹{(payment.amount / 100).toFixed(2)}</td>
                       <td className="px-6 py-4 text-slate-600">
-                        {payment.method === 'cash' ? 'नकद' : payment.method === 'upi' ? 'UPI' : payment.method === 'bank' ? 'बैंक' : 'अन्य'}
+                        {payment.method === 'cash' ? t('payment.cash') : payment.method === 'upi' ? t('payment.upi') : payment.method === 'bank' ? t('payment.bank_transfer') : t('payment.other')}
                       </td>
                       <td className="px-6 py-4 text-sm text-slate-600">{payment.reference || '-'}</td>
                       <td className="px-6 py-4 text-sm text-slate-600">

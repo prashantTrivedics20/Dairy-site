@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { useTranslation } from '../../hooks/useTranslation'
 import PageHeader from '../../components/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -9,6 +10,7 @@ import { Eye, TrendingDown, IndianRupee, Package } from 'lucide-react'
 import { useToast } from '../../components/ui/Toast'
 
 export default function Suppliers() {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const navigate = useNavigate()
   const { showToast: _ } = useToast() // Suppress unused warning
@@ -70,23 +72,23 @@ export default function Suppliers() {
   return (
     <div className="min-h-screen bg-slate-50">
       <PageHeader
-        title="दूध आपूर्तिकर्ता"
-        subtitle="दूध विक्रेताओं को प्रबंधित करें"
+        title={t('supplier.title')}
+        subtitle={t('supplier.subtitle')}
       />
 
       <div className="max-w-7xl mx-auto p-6">
         {/* Header with Info */}
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-slate-900 mb-2">आपूर्तिकर्ता सूची</h2>
-          <p className="text-slate-600">जिन ग्राहकों से आप दूध खरीदते हैं</p>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">{t('supplier.list')}</h2>
+          <p className="text-slate-600">{t('supplier.desc')}</p>
         </div>
 
         {/* Search Bar */}
         <div className="mb-6">
           <Input
-            label="आपूर्तिकर्ता खोजें"
+            label={t('supplier.search')}
             type="text"
-            placeholder="नाम, कोड, या फोन नंबर से खोजें..."
+            placeholder={t('supplier.search_ph')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -96,11 +98,11 @@ export default function Suppliers() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {isLoading ? (
             <div className="col-span-full text-center py-12 text-slate-500">
-              लोड हो रहा है...
+              {t('common.loading')}
             </div>
           ) : filteredSuppliers.length === 0 ? (
             <div className="col-span-full text-center py-12 text-slate-500">
-              कोई आपूर्तिकर्ता नहीं मिला
+              {t('common.no_records')}
             </div>
           ) : (
             filteredSuppliers.map((supplier: any) => {
@@ -113,10 +115,10 @@ export default function Suppliers() {
                   <div className="flex justify-between items-start mb-3">
                     <div>
                       <h3 className="text-lg font-semibold text-slate-900">{supplier.name}</h3>
-                      <p className="text-sm text-slate-600">कोड: {supplier.code}</p>
+                      <p className="text-sm text-slate-600">{t('customer.code')}: {supplier.code}</p>
                     </div>
                     <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
-                      {supplier.customerType === 'milk_buyer' ? 'खरीदार' : 'दोनों'}
+                      {supplier.customerType === 'milk_buyer' ? t('supplier.buyer') : t('supplier.both')}
                     </span>
                   </div>
 
@@ -131,25 +133,25 @@ export default function Suppliers() {
 
                   {/* Balance Card */}
                   <div className={`p-3 rounded-lg ${getBalanceBg(balance.balance || 0)} mb-4`}>
-                    <p className="text-xs text-slate-600 mb-1">बकाया बैलेंस</p>
+                    <p className="text-xs text-slate-600 mb-1">{t('supplier.balance')}</p>
                     <p className={`text-lg font-bold ${getBalanceColor(balance.balance || 0)}`}>
                       ₹{Math.abs(balance.balance ? balance.balance / 100 : 0).toFixed(0)}
                     </p>
                     <p className="text-xs text-slate-600 mt-1">
-                      {balance.balance > 0 ? '(हम उन्हें देते हैं)' : balance.balance < 0 ? '(वह हमें देते हैं)' : '(बराबर)'}
+                      {balance.balance > 0 ? t('supplier.we_owe') : balance.balance < 0 ? t('supplier.they_owe') : t('supplier.settled')}
                     </p>
                   </div>
 
                   {/* Stats */}
                   <div className="grid grid-cols-2 gap-2 mb-4">
                     <div className="bg-slate-50 p-2 rounded text-center">
-                      <p className="text-xs text-slate-600">खरीद</p>
+                      <p className="text-xs text-slate-600">{t('supplier.procured')}</p>
                       <p className="text-sm font-semibold text-slate-900">
                         ₹{(balance.totalProcured ? balance.totalProcured / 100 : 0).toFixed(0)}
                       </p>
                     </div>
                     <div className="bg-slate-50 p-2 rounded text-center">
-                      <p className="text-xs text-slate-600">भुगतान</p>
+                      <p className="text-xs text-slate-600">{t('payment.title')}</p>
                       <p className="text-sm font-semibold text-slate-900">
                         ₹{(balance.totalPaid ? balance.totalPaid / 100 : 0).toFixed(0)}
                       </p>
@@ -161,7 +163,7 @@ export default function Suppliers() {
                     className="w-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2"
                   >
                     <Eye className="w-4 h-4" />
-                    विवरण देखें
+                    {t('common.details')}
                   </Button>
                 </div>
               )
@@ -175,7 +177,7 @@ export default function Suppliers() {
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-600">कुल आपूर्तिकर्ता</p>
+                  <p className="text-sm text-slate-600">{t('supplier.total')}</p>
                   <p className="text-2xl font-bold text-slate-900 mt-2">{filteredSuppliers.length}</p>
                 </div>
                 <Package className="w-8 h-8 text-blue-500 opacity-20" />
@@ -185,7 +187,7 @@ export default function Suppliers() {
             <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-600">कुल खरीद</p>
+                  <p className="text-sm text-slate-600">{t('supplier.total_procured')}</p>
                   <p className="text-2xl font-bold text-slate-900 mt-2">
                     ₹{(
                       Object.values(balances).reduce((sum: number, b: any) => sum + (b.totalProcured || 0), 0) / 100
@@ -199,7 +201,7 @@ export default function Suppliers() {
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-600">कुल भुगतान</p>
+                  <p className="text-sm text-slate-600">{t('supplier.total_paid')}</p>
                   <p className="text-2xl font-bold text-slate-900 mt-2">
                     ₹{(
                       Object.values(balances).reduce((sum: number, b: any) => sum + (b.totalPaid || 0), 0) / 100

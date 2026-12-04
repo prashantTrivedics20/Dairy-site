@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { useTranslation } from '../../hooks/useTranslation'
 import PageHeader from '../../components/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -9,6 +10,7 @@ import { ArrowLeft, TrendingDown, IndianRupee } from 'lucide-react'
 import { useToast } from '../../components/ui/Toast'
 
 export default function SupplierDetail() {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -82,7 +84,7 @@ export default function SupplierDetail() {
         ...data,
       }),
     onSuccess: () => {
-      showToast('success', 'दूध खरीद रिकॉर्ड जोड़ा गया')
+      showToast('success', t('supplier.procurement_added'))
       queryClient.invalidateQueries({ queryKey: ['supplier-ledger', id, dateRange] })
       queryClient.invalidateQueries({ queryKey: ['supplier-balance', id] })
       setShowAddProcurement(false)
@@ -96,7 +98,7 @@ export default function SupplierDetail() {
       })
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'दूध खरीद रिकॉर्ड जोड़ने में विफल')
+      showToast('error', err.response?.data?.error || t('msg.operation_failed'))
     },
   })
 
@@ -114,7 +116,7 @@ export default function SupplierDetail() {
       })
     },
     onSuccess: () => {
-      showToast('success', 'भुगतान दर्ज किया गया')
+      showToast('success', t('supplier.payment_recorded'))
       queryClient.invalidateQueries({ queryKey: ['supplier-ledger', id, dateRange] })
       queryClient.invalidateQueries({ queryKey: ['supplier-balance', id] })
       setShowRecordPayment(false)
@@ -126,16 +128,16 @@ export default function SupplierDetail() {
       })
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'भुगतान दर्ज करने में विफल')
+      showToast('error', err.response?.data?.error || t('msg.operation_failed'))
     },
   })
 
   if (isLoading) {
-    return <div className="p-8 text-center text-slate-500">लोड हो रहा है...</div>
+    return <div className="p-8 text-center text-slate-500">{t('common.loading')}</div>
   }
 
   if (!supplier) {
-    return <div className="p-8 text-center text-slate-500">आपूर्तिकर्ता नहीं मिला</div>
+    return <div className="p-8 text-center text-slate-500">{t('common.no_records')}</div>
   }
 
   const balanceColor = (balance?.balance || 0) > 0 ? 'text-green-600' : (balance?.balance || 0) < 0 ? 'text-red-600' : 'text-slate-600'
@@ -145,7 +147,7 @@ export default function SupplierDetail() {
     <div className="min-h-screen bg-slate-50">
       <PageHeader
         title={supplier.name}
-        subtitle="आपूर्तिकर्ता विवरण"
+        subtitle={t('supplier.detail_header')}
       />
 
       <div className="max-w-7xl mx-auto p-6">
@@ -155,29 +157,29 @@ export default function SupplierDetail() {
           className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 font-medium"
         >
           <ArrowLeft className="w-5 h-5" />
-          वापस जाएं
+          {t('common.back')}
         </button>
 
         {/* Supplier Info Card */}
         <div className="bg-white rounded-lg shadow-md border border-slate-200 p-6 mb-6">
           <div>
             <h2 className="text-3xl font-bold text-slate-900">{supplier.name}</h2>
-            <p className="text-slate-600 mt-1">कोड: {supplier.code}</p>
+            <p className="text-slate-600 mt-1">{t('customer.code')}: {supplier.code}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             <div>
-              <p className="text-sm text-slate-600">फोन</p>
+              <p className="text-sm text-slate-600">{t('common.phone')}</p>
               <p className="text-lg font-medium text-slate-900">{supplier.phone || '-'}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-600">गाँव</p>
+              <p className="text-sm text-slate-600">{t('common.village')}</p>
               <p className="text-lg font-medium text-slate-900">{supplier.village || '-'}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-600">प्रकार</p>
+              <p className="text-sm text-slate-600">{t('supplier.type')}</p>
               <p className="text-lg font-medium text-slate-900">
-                {supplier.customerType === 'milk_buyer' ? 'दूध विक्रेता' : 'दोनों'}
+                {supplier.customerType === 'milk_buyer' ? t('supplier.buyer') : t('supplier.both')}
               </p>
             </div>
           </div>
@@ -188,7 +190,7 @@ export default function SupplierDetail() {
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">कुल खरीद</p>
+                <p className="text-sm text-slate-600">{t('supplier.total_procured')}</p>
                 <p className="text-2xl font-bold text-slate-900 mt-2">
                   ₹{((balance?.totalProcured || 0) / 100).toFixed(0)}
                 </p>
@@ -200,7 +202,7 @@ export default function SupplierDetail() {
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">कुल भुगतान</p>
+                <p className="text-sm text-slate-600">{t('supplier.total_paid')}</p>
                 <p className="text-2xl font-bold text-slate-900 mt-2">
                   ₹{((balance?.totalPaid || 0) / 100).toFixed(0)}
                 </p>
@@ -212,7 +214,7 @@ export default function SupplierDetail() {
           <div className={`bg-gradient-to-br ${balanceBg} rounded-lg shadow-sm border p-4`}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">बकाया बैलेंस</p>
+                <p className="text-sm text-slate-600">{t('supplier.balance')}</p>
                 <p className={`text-2xl font-bold mt-2 ${balanceColor}`}>
                   ₹{Math.abs(balance?.balance || 0).toFixed(0)}
                 </p>
@@ -223,7 +225,7 @@ export default function SupplierDetail() {
           <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg shadow-sm border border-slate-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">Opening Balance</p>
+                <p className="text-sm text-slate-600">{t('profile.opening_balance')}</p>
                 <p className="text-2xl font-bold text-slate-900 mt-2">
                   ₹{(balance?.openingBalance || 0).toFixed(0)}
                 </p>
@@ -245,7 +247,7 @@ export default function SupplierDetail() {
                     : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                {range_opt === '1month' ? '1 महीना' : '2 महीने'}
+                {range_opt === '1month' ? t('customer.1_month') : t('customer.2_months')}
               </button>
             ))}
           </div>
@@ -254,20 +256,20 @@ export default function SupplierDetail() {
             onClick={() => setShowAddProcurement(!showAddProcurement)}
             className="bg-green-600 hover:bg-green-700 text-white"
           >
-            + दूध खरीद जोड़ें
+            + {t('supplier.add_procurement')}
           </Button>
           <Button
             onClick={() => setShowRecordPayment(!showRecordPayment)}
             className="bg-blue-600 hover:bg-blue-700 text-white"
           >
-            + भुगतान दर्ज करें
+            + {t('supplier.record_payment')}
           </Button>
         </div>
 
         {/* Add Procurement Form */}
         {showAddProcurement && (
           <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
-            <h3 className="text-lg font-semibold mb-4">दूध खरीद जोड़ें - {supplier.name}</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('supplier.add_procurement')} - {supplier.name}</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -286,7 +288,7 @@ export default function SupplierDetail() {
               className="space-y-4"
             >
               <Input
-                label="तारीख"
+                label={t('common.date')}
                 type="date"
                 value={newProcurement.date}
                 onChange={(e) => setNewProcurement({ ...newProcurement, date: e.target.value })}
@@ -295,19 +297,19 @@ export default function SupplierDetail() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">दूध प्रकार</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('supplier.milk_type')}</label>
                   <select
                     value={newProcurement.milkType}
                     onChange={(e) => setNewProcurement({ ...newProcurement, milkType: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     required
                   >
-                    <option value="cow">गाय का दूध</option>
-                    <option value="buffalo">भैंस का दूध</option>
+                    <option value="cow">{t('supplier.cow_milk')}</option>
+                    <option value="buffalo">{t('supplier.buffalo_milk')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">मात्रा (लीटर)</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('common.quantity')}</label>
                   <input
                     type="number"
                     step="0.1"
@@ -321,7 +323,7 @@ export default function SupplierDetail() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">दर (₹/लीटर)</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('supplier.rate_per_liter')}</label>
                 <input
                   type="number"
                   step="1"
@@ -334,10 +336,10 @@ export default function SupplierDetail() {
               </div>
 
               <div className="border-t pt-4">
-                <p className="text-sm font-medium text-slate-700 mb-3">गुणवत्ता (optional)</p>
+                <p className="text-sm font-medium text-slate-700 mb-3">{t('supplier.quality')}</p>
                 <div className="grid grid-cols-3 gap-4">
                   <Input
-                    label="FAT %"
+                    label={t('supplier.fat_percent')}
                     type="number"
                     step="0.1"
                     placeholder="4.5"
@@ -348,7 +350,7 @@ export default function SupplierDetail() {
                     })}
                   />
                   <Input
-                    label="SNF %"
+                    label={t('supplier.snf_percent')}
                     type="number"
                     step="0.1"
                     placeholder="8.5"
@@ -359,9 +361,9 @@ export default function SupplierDetail() {
                     })}
                   />
                   <Input
-                    label="Grade"
+                    label={t('supplier.grade')}
                     type="text"
-                    placeholder="A, B, C"
+                    placeholder={t('supplier.grade_ph')}
                     value={newProcurement.quality.grade}
                     onChange={(e) => setNewProcurement({
                       ...newProcurement,
@@ -372,7 +374,7 @@ export default function SupplierDetail() {
               </div>
 
               <Input
-                label="नोट्स (optional)"
+                label={t('common.note')}
                 type="text"
                 value={newProcurement.notes}
                 onChange={(e) => setNewProcurement({ ...newProcurement, notes: e.target.value })}
@@ -384,14 +386,14 @@ export default function SupplierDetail() {
                   disabled={addProcurementMutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                 >
-                  {addProcurementMutation.isPending ? 'जोड़ा जा रहा है...' : 'दूध खरीद जोड़ें'}
+                  {addProcurementMutation.isPending ? t('common.creating') : t('supplier.add_procurement')}
                 </Button>
                 <Button
                   type="button"
                   onClick={() => setShowAddProcurement(false)}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 flex-1"
                 >
-                  रद्द करें
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -401,7 +403,7 @@ export default function SupplierDetail() {
         {/* Record Payment Form */}
         {showRecordPayment && (
           <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
-            <h3 className="text-lg font-semibold mb-4">भुगतान दर्ज करें - {supplier.name}</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('supplier.record_payment')} - {supplier.name}</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -410,7 +412,7 @@ export default function SupplierDetail() {
               className="space-y-4"
             >
               <Input
-                label="तारीख"
+                label={t('common.date')}
                 type="date"
                 value={newPayment.date}
                 onChange={(e) => setNewPayment({ ...newPayment, date: e.target.value })}
@@ -418,7 +420,7 @@ export default function SupplierDetail() {
               />
 
               <Input
-                label="राशि (₹)"
+                label={t('common.amount')}
                 type="number"
                 step="1"
                 placeholder="1000"
@@ -428,23 +430,23 @@ export default function SupplierDetail() {
               />
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">भुगतान विधि</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('payment.method')}</label>
                 <select
                   value={newPayment.method}
                   onChange={(e) => setNewPayment({ ...newPayment, method: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  <option value="cash">नकद</option>
-                  <option value="upi">UPI</option>
-                  <option value="bank">बैंक ट्रांसफर</option>
-                  <option value="other">अन्य</option>
+                  <option value="cash">{t('payment.cash')}</option>
+                  <option value="upi">{t('payment.upi')}</option>
+                  <option value="bank">{t('payment.bank_transfer')}</option>
+                  <option value="other">{t('payment.other')}</option>
                 </select>
               </div>
 
               <Input
-                label="संदर्भ (optional)"
+                label={t('payment.reference')}
                 type="text"
-                placeholder="UPI ID, चेक नंबर, आदि"
+                placeholder={t('payment.ref_ph')}
                 value={newPayment.reference}
                 onChange={(e) => setNewPayment({ ...newPayment, reference: e.target.value })}
               />
@@ -455,14 +457,14 @@ export default function SupplierDetail() {
                   disabled={recordPaymentMutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                 >
-                  {recordPaymentMutation.isPending ? 'दर्ज किया जा रहा है...' : 'भुगतान दर्ज करें'}
+                  {recordPaymentMutation.isPending ? t('common.updating') : t('supplier.record_payment')}
                 </Button>
                 <Button
                   type="button"
                   onClick={() => setShowRecordPayment(false)}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 flex-1"
                 >
-                  रद्द करें
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -472,21 +474,21 @@ export default function SupplierDetail() {
         {/* Ledger Table */}
         <div className="bg-white rounded-lg shadow-md border border-slate-200 overflow-hidden">
           <div className="p-6 border-b border-slate-200">
-            <h3 className="text-lg font-semibold text-slate-900">लेनदेन का विवरण</h3>
+            <h3 className="text-lg font-semibold text-slate-900">{t('supplier.transaction_details')}</h3>
           </div>
 
           <div className="overflow-x-auto">
             {!ledger || ledger.ledger.length === 0 ? (
-              <div className="p-8 text-center text-slate-500">इस अवधि में कोई लेनदेन नहीं</div>
+              <div className="p-8 text-center text-slate-500">{t('supplier.no_transactions')}</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="px-4 py-3 text-left font-semibold text-slate-700">तारीख</th>
-                    <th className="px-4 py-3 text-left font-semibold text-slate-700">विवरण</th>
-                    <th className="px-4 py-3 text-right font-semibold text-slate-700">खरीद</th>
-                    <th className="px-4 py-3 text-right font-semibold text-slate-700">भुगतान</th>
-                    <th className="px-4 py-3 text-right font-semibold text-slate-700">बकाया</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-700">{t('common.date')}</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-700">{t('common.details')}</th>
+                    <th className="px-4 py-3 text-right font-semibold text-slate-700">{t('supplier.table.debit')}</th>
+                    <th className="px-4 py-3 text-right font-semibold text-slate-700">{t('supplier.table.credit')}</th>
+                    <th className="px-4 py-3 text-right font-semibold text-slate-700">{t('supplier.table.balance')}</th>
                   </tr>
                 </thead>
                 <tbody>

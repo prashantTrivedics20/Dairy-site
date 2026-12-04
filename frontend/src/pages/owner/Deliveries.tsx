@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { useTranslation } from '../../hooks/useTranslation'
 import PageHeader from '../../components/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -8,6 +9,7 @@ import { Plus, CheckCircle, AlertCircle, Calendar, Sun, Moon, Edit2, Trash2 } fr
 import { useToast } from '../../components/ui/Toast'
 
 export default function Deliveries() {
+  const { t } = useTranslation()
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [filterDate, setFilterDate] = useState(new Date().toISOString().split('T')[0])
@@ -61,12 +63,12 @@ export default function Deliveries() {
       }
     },
     onSuccess: () => {
-      showToast('success', editingId ? 'डिलीवरी अपडेट हुई' : 'डिलीवरी जोड़ी गई')
+      showToast('success', editingId ? t('delivery.updated') : t('delivery.added'))
       queryClient.invalidateQueries({ queryKey: ['deliveries'] })
       resetForm()
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'ऑपरेशन विफल')
+      showToast('error', err.response?.data?.error || t('common.error'))
     },
   })
 
@@ -74,7 +76,7 @@ export default function Deliveries() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/deliveries/${id}`),
     onSuccess: () => {
-      showToast('success', 'डिलीवरी हटाई गई')
+      showToast('success', t('delivery.deleted'))
       queryClient.invalidateQueries({ queryKey: ['deliveries'] })
     },
   })
@@ -83,7 +85,7 @@ export default function Deliveries() {
   const markDeliveredMutation = useMutation({
     mutationFn: (id: string) => api.patch(`/deliveries/${id}`, { status: 'delivered' }),
     onSuccess: () => {
-      showToast('success', 'डिलीवरी चिह्नित की गई')
+      showToast('success', t('delivery.completed'))
       queryClient.invalidateQueries({ queryKey: ['deliveries'] })
     },
   })
@@ -120,12 +122,12 @@ export default function Deliveries() {
     const eveningHasData = formData.evening.quantity && formData.evening.rate
     
     if (!morningHasData && !eveningHasData) {
-      showToast('error', 'कम से कम एक shift में डेटा दर्ज करें')
+      showToast('error', t('validation.at_least_one'))
       return
     }
 
     if (!editingId && !formData.customerId) {
-      showToast('error', 'ग्राहक चुनें')
+      showToast('error', t('validation.select_customer'))
       return
     }
 
@@ -155,15 +157,15 @@ export default function Deliveries() {
   return (
     <div className="min-h-screen bg-slate-50">
       <PageHeader
-        title="डिलीवरी प्रबंधन"
-        subtitle="सुबह और शाम की डिलीवरी ट्रैक करें"
+        title={t('delivery.title')}
+        subtitle={t('delivery.subtitle')}
       />
 
       <div className="max-w-6xl mx-auto p-6">
         {/* Header with Add Button */}
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-4">
-            <h2 className="text-2xl font-bold text-slate-900">डिलीवरी सूची</h2>
+            <h2 className="text-2xl font-bold text-slate-900">{t('delivery.list')}</h2>
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-slate-600" />
               <input
@@ -179,19 +181,19 @@ export default function Deliveries() {
             className="bg-green-600 hover:bg-green-700 text-white"
           >
             <Plus className="w-5 h-5" />
-            डिलीवरी जोड़ें
+            {t('delivery.add')}
           </Button>
         </div>
 
         {/* Add/Edit Form */}
         {showForm && (
           <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
-            <h3 className="text-lg font-semibold mb-4">{editingId ? 'डिलीवरी संपादित करें' : 'नई डिलीवरी जोड़ें'}</h3>
+            <h3 className="text-lg font-semibold mb-4">{editingId ? t('delivery.edit') : t('delivery.add_new')}</h3>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {!editingId && (
                   <div className="form-group">
-                    <label className="form-label">ग्राहक</label>
+                    <label className="form-label">{t('delivery.customer')}</label>
                     <select
                       value={formData.customerId}
                       onChange={(e) => setFormData({ ...formData, customerId: e.target.value })}
@@ -206,7 +208,7 @@ export default function Deliveries() {
                   </div>
                 )}
                 <Input
-                  label="तारीख"
+                  label={t('common.date')}
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
@@ -219,14 +221,14 @@ export default function Deliveries() {
               <div className="border-l-4 border-orange-400 pl-4 py-2">
                 <div className="flex items-center gap-2 mb-3">
                   <Sun className="w-5 h-5 text-orange-500" />
-                  <h4 className="font-semibold text-slate-900">सुबह की डिलीवरी</h4>
+                  <h4 className="font-semibold text-slate-900">{t('delivery.morning')}</h4>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <Input
-                    label="मात्रा (लीटर)"
+                    label={t('delivery.quantity_liter')}
                     type="number"
                     step="0.1"
-                    placeholder="जैसे: 5.5"
+                    placeholder={t('delivery.quantity_ph')}
                     value={formData.morning.quantity}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -234,10 +236,10 @@ export default function Deliveries() {
                     })}
                   />
                   <Input
-                    label="दर (₹/लीटर)"
+                    label={t('delivery.rate')}
                     type="number"
                     step="0.1"
-                    placeholder="जैसे: 60"
+                    placeholder={t('delivery.rate_ph')}
                     value={formData.morning.rate}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -247,7 +249,7 @@ export default function Deliveries() {
                 </div>
                 {formData.morning.quantity && formData.morning.rate && (
                   <p className="text-sm text-slate-600 mt-2">
-                    कुल: ₹{(parseFloat(formData.morning.quantity) * parseFloat(formData.morning.rate)).toFixed(2)}
+                    {t('common.total')}: ₹{(parseFloat(formData.morning.quantity) * parseFloat(formData.morning.rate)).toFixed(2)}
                   </p>
                 )}
               </div>
@@ -256,14 +258,14 @@ export default function Deliveries() {
               <div className="border-l-4 border-indigo-400 pl-4 py-2">
                 <div className="flex items-center gap-2 mb-3">
                   <Moon className="w-5 h-5 text-indigo-500" />
-                  <h4 className="font-semibold text-slate-900">शाम की डिलीवरी</h4>
+                  <h4 className="font-semibold text-slate-900">{t('delivery.evening')}</h4>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <Input
-                    label="मात्रा (लीटर)"
+                    label={t('delivery.quantity_liter')}
                     type="number"
                     step="0.1"
-                    placeholder="जैसे: 4.2"
+                    placeholder={t('delivery.quantity_ph')}
                     value={formData.evening.quantity}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -271,10 +273,10 @@ export default function Deliveries() {
                     })}
                   />
                   <Input
-                    label="दर (₹/लीटर)"
+                    label={t('delivery.rate')}
                     type="number"
                     step="0.1"
-                    placeholder="जैसे: 60"
+                    placeholder={t('delivery.rate_ph')}
                     value={formData.evening.rate}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -284,17 +286,17 @@ export default function Deliveries() {
                 </div>
                 {formData.evening.quantity && formData.evening.rate && (
                   <p className="text-sm text-slate-600 mt-2">
-                    कुल: ₹{(parseFloat(formData.evening.quantity) * parseFloat(formData.evening.rate)).toFixed(2)}
+                    {t('common.total')}: ₹{(parseFloat(formData.evening.quantity) * parseFloat(formData.evening.rate)).toFixed(2)}
                   </p>
                 )}
               </div>
 
               <Input
-                label="नोट्स (optional)"
+                label={t('common.note')}
                 type="text"
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                placeholder="अतिरिक्त जानकारी..."
+                placeholder={t('delivery.notes_ph')}
               />
 
               <div className="flex gap-2">
@@ -303,14 +305,14 @@ export default function Deliveries() {
                   disabled={mutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                 >
-                  {mutation.isPending ? 'Save हो रहा है...' : editingId ? 'अपडेट करें' : 'जोड़ें'}
+                  {mutation.isPending ? t('common.creating') : editingId ? t('common.edit') : t('common.add')}
                 </Button>
                 <Button
                   type="button"
                   onClick={resetForm}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 flex-1"
                 >
-                  रद्द करें
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -322,7 +324,7 @@ export default function Deliveries() {
           <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">बाकी डिलीवरी</p>
+                <p className="text-sm text-slate-600">{t('delivery.pending')}</p>
                 <p className="text-2xl font-bold text-slate-900">{getTodayDeliveries().length}</p>
               </div>
               <AlertCircle className="w-8 h-8 text-amber-500" />
@@ -331,7 +333,7 @@ export default function Deliveries() {
           <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">पूरी डिलीवरी</p>
+                <p className="text-sm text-slate-600">{t('delivery.completed')}</p>
                 <p className="text-2xl font-bold text-slate-900">{getCompletedDeliveries().length}</p>
               </div>
               <CheckCircle className="w-8 h-8 text-green-500" />
@@ -342,12 +344,12 @@ export default function Deliveries() {
         {/* Deliveries List */}
         <div className="space-y-4">
           {isLoading ? (
-            <div className="text-center py-8 text-slate-500">लोड हो रहा है...</div>
+            <div className="text-center py-8 text-slate-500">{t('common.loading')}</div>
           ) : deliveries.length === 0 ? (
             <div className="bg-white rounded-lg shadow-sm p-8 text-center text-slate-500">
-              कोई डिलीवरी नहीं।{' '}
+              {t('common.no_records')} {' '}
               <button onClick={() => { setEditingId(null); setShowForm(true); }} className="text-blue-600 hover:underline font-medium">
-                जोड़ें
+                {t('delivery.add')}
               </button>
             </div>
           ) : (
@@ -375,7 +377,7 @@ export default function Deliveries() {
                           : 'bg-amber-100 text-amber-800'
                       }`}
                     >
-                      {delivery.status === 'delivered' ? 'पूरी' : delivery.status === 'paid' ? 'भुगतान' : 'बाकी'}
+                      {delivery.status === 'delivered' ? t('status.delivered') : delivery.status === 'paid' ? t('status.paid') : t('status.pending')}
                     </span>
                   </div>
                 </div>
@@ -385,7 +387,7 @@ export default function Deliveries() {
                     <div className="bg-orange-50 p-3 rounded-lg border border-orange-200">
                       <div className="flex items-center gap-2 mb-2">
                         <Sun className="w-4 h-4 text-orange-500" />
-                        <p className="text-sm font-medium text-slate-700">सुबह</p>
+                        <p className="text-sm font-medium text-slate-700">{t('delivery.morning')}</p>
                       </div>
                       <p className="text-sm text-slate-600">
                         {delivery.morning.quantity}L × ₹{delivery.morning.rate} = <strong>₹{(delivery.morning.quantity * delivery.morning.rate).toFixed(2)}</strong>
@@ -396,7 +398,7 @@ export default function Deliveries() {
                     <div className="bg-indigo-50 p-3 rounded-lg border border-indigo-200">
                       <div className="flex items-center gap-2 mb-2">
                         <Moon className="w-4 h-4 text-indigo-500" />
-                        <p className="text-sm font-medium text-slate-700">शाम</p>
+                        <p className="text-sm font-medium text-slate-700">{t('delivery.evening')}</p>
                       </div>
                       <p className="text-sm text-slate-600">
                         {delivery.evening.quantity}L × ₹{delivery.evening.rate} = <strong>₹{(delivery.evening.quantity * delivery.evening.rate).toFixed(2)}</strong>
@@ -407,7 +409,7 @@ export default function Deliveries() {
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-200">
                   <div className="text-lg font-bold text-slate-900">
-                    कुल: ₹{calculateTotal(delivery).toFixed(2)}
+                    {t('common.total')}: ₹{calculateTotal(delivery).toFixed(2)}
                   </div>
                   <div className="flex gap-2">
                     {delivery.status === 'pending' && (
@@ -416,34 +418,34 @@ export default function Deliveries() {
                           onClick={() => markDeliveredMutation.mutate(delivery._id)}
                           className="bg-green-600 hover:bg-green-700 text-white text-sm"
                         >
-                          पूरा करें
+                          {t('delivery.mark_complete')}
                         </Button>
                         <Button
                           onClick={() => handleEdit(delivery)}
                           className="bg-blue-600 hover:bg-blue-700 text-white text-sm flex items-center gap-1"
                         >
                           <Edit2 className="w-4 h-4" />
-                          संपादित करें
+                          {t('common.edit')}
                         </Button>
                       </>
                     )}
                     <Button
                       onClick={() => {
-                        if (window.confirm('क्या आप यह डिलीवरी हटाना चाहते हैं?')) {
+                        if (window.confirm(t('customer.delete_confirm'))) {
                           deleteMutation.mutate(delivery._id)
                         }
                       }}
                       className="bg-red-600 hover:bg-red-700 text-white text-sm flex items-center gap-1"
                     >
                       <Trash2 className="w-4 h-4" />
-                      हटाएं
+                      {t('common.delete')}
                     </Button>
                   </div>
                 </div>
 
                 {delivery.notes && (
                   <p className="text-sm text-slate-500 mt-3 pt-3 border-t border-slate-200">
-                    नोट: {delivery.notes}
+                    {t('common.note')}: {delivery.notes}
                   </p>
                 )}
               </div>

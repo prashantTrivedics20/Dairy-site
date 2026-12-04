@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { useTranslation } from '../../hooks/useTranslation'
 import { api } from '../../lib/api'
 import PageHeader from '../../components/PageHeader'
 import { Users, IndianRupee, ArrowRight } from 'lucide-react'
@@ -8,6 +9,7 @@ import { useState, useEffect } from 'react'
 
 export default function OwnerDashboard() {
   const { user } = useAuth()
+  const { t } = useTranslation()
   const [customerData, setCustomerData] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -63,26 +65,26 @@ export default function OwnerDashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      <PageHeader title="डेयरी डैशबोर्ड" subtitle={`स्वागत है ${user?.name}!`} />
+      <PageHeader title={t('dashboard.title')} subtitle={`${t('dashboard.welcome')} ${user?.name}!`} />
 
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Header Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <StatCard
             icon={Users}
-            label="कुल ग्राहक"
+            label={t('dashboard.total_customers')}
             value={customers.length || 0}
             color="blue"
           />
           <StatCard
             icon={IndianRupee}
-            label="कुल बकाया"
+            label={t('dashboard.total_outstanding')}
             value={`₹${customerData.reduce((sum, c) => sum + (c.ledger?.summary?.outstandingBalance || 0), 0).toFixed(0)}`}
             color="green"
           />
           <StatCard
             icon={IndianRupee}
-            label="कुल दूध (इस महीने)"
+            label={t('dashboard.total_milk_month')}
             value={`${customerData.reduce((sum, c) => sum + (c.ledger?.summary?.totalMilk || 0), 0).toFixed(1)}L`}
             color="emerald"
           />
@@ -90,23 +92,23 @@ export default function OwnerDashboard() {
 
         {/* Customers List with their Data */}
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">सभी ग्राहक और उनके खाते</h2>
-          <p className="text-slate-600 mb-6">प्रत्येक ग्राहक पर क्लिक करके उनका पूरा खाता देखें (डिलीवरी, आइटम, भुगतान, बैलेंस)</p>
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">{t('dashboard.all_customers')}</h2>
+          <p className="text-slate-600 mb-6">{t('dashboard.click_customer')}</p>
           
           {loading ? (
-            <div className="text-center py-8 text-slate-500">लोड हो रहा है...</div>
+            <div className="text-center py-8 text-slate-500">{t('common.loading')}</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50">
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">ग्राहक</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">फोन</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">कुल दूध</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">दूध राशि</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">वस्तु काटी</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">भुगतान</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">बैलेंस</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.title')}</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('common.phone')}</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.total_quantity')}</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.milk_amount')}</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.items_issued')}</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('nav.payments')}</th>
+                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.balance')}</th>
                     <th className="text-left py-3 px-4 font-semibold text-slate-700"></th>
                   </tr>
                 </thead>
@@ -130,7 +132,7 @@ export default function OwnerDashboard() {
                             to={`/dashboard/customers/${customer._id}`}
                             className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-medium text-sm bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded"
                           >
-                            खाता देखें
+                            {t('customer.detail_header')}
                             <ArrowRight className="w-4 h-4" />
                           </Link>
                         </td>
@@ -141,9 +143,9 @@ export default function OwnerDashboard() {
               </table>
               {customerData.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
-                  <p className="mb-4">कोई ग्राहक नहीं</p>
+                  <p className="mb-4">{t('common.no_records')}</p>
                   <Link to="/dashboard/customers" className="text-blue-600 hover:underline font-medium">
-                    नया ग्राहक जोड़ें
+                    {t('customer.add_new')}
                   </Link>
                 </div>
               )}
@@ -153,10 +155,9 @@ export default function OwnerDashboard() {
 
         {/* Info Box */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-blue-900 mb-2">सब कुछ Customer के अंदर है</h3>
+          <h3 className="text-lg font-semibold text-blue-900 mb-2">{t('dashboard.info_header')}</h3>
           <p className="text-blue-800">
-            प्रत्येक ग्राहक पर क्लिक करें और उनके पूरे खाते को देखें - डिलीवरी, वस्तुएं, भुगतान, और रनिंग बैलेंस। 
-            सब कुछ एक जगह है, कोई global pages नहीं।
+            {t('dashboard.info_desc')}
           </p>
         </div>
       </div>

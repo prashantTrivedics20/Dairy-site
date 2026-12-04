@@ -1,19 +1,34 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { useLanguage } from '../contexts/LanguageContext'
+import { useTranslation } from '../hooks/useTranslation'
 import { Menu, X, LayoutDashboard, Users, User, LogOut } from 'lucide-react'
 
 export default function OwnerLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const location = useLocation()
   const { logout } = useAuth()
+  const { language, setLanguage } = useLanguage()
+  const { t } = useTranslation()
+  const [, forceUpdate] = useState({})
+
+  // Force re-render when language changes
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      forceUpdate({})
+    }
+
+    window.addEventListener('languageChange', handleLanguageChange)
+    return () => window.removeEventListener('languageChange', handleLanguageChange)
+  }, [])
 
   const navItems = [
-    { label: 'डैशबोर्ड', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'ग्राहक', href: '/dashboard/customers', icon: Users },
-    { label: 'खुदरा ग्राहक', href: '/dashboard/retail-customers', icon: Users },
-    { label: 'आपूर्तिकर्ता', href: '/dashboard/suppliers', icon: Users },
-    { label: 'प्रोफाइल', href: '/dashboard/profile', icon: User },
+    { label: t('nav.dashboard'), href: '/dashboard', icon: LayoutDashboard },
+    { label: t('nav.customers'), href: '/dashboard/customers', icon: Users },
+    { label: t('nav.retail_customers'), href: '/dashboard/retail-customers', icon: Users },
+    { label: t('nav.suppliers'), href: '/dashboard/suppliers', icon: Users },
+    { label: t('nav.profile'), href: '/dashboard/profile', icon: User },
   ]
 
   const isActive = (href: string) => location.pathname === href
@@ -29,9 +44,9 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         {/* Logo */}
         <div className="p-6 border-b border-slate-700">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-green-400 to-green-600 bg-clip-text text-transparent">
-            दैयरी
+            {t('app.brand')}
           </h1>
-          <p className="text-sm text-slate-400 mt-1">हिसाब</p>
+          <p className="text-sm text-slate-400 mt-1">{t('app.tagline')}</p>
         </div>
 
         {/* Navigation */}
@@ -56,8 +71,37 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
           })}
         </nav>
 
-        {/* Logout */}
-        <div className="absolute bottom-6 left-4 right-4">
+        {/* Logout & Language Toggle */}
+        <div className="absolute bottom-6 left-4 right-4 space-y-3">
+          {/* Language Toggle */}
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                setLanguage('hi')
+              }}
+              className={`flex-1 px-3 py-2 rounded-lg font-medium transition-colors text-sm ${
+                language === 'hi'
+                  ? 'bg-green-600 text-white'
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              }`}
+            >
+              हिंदी
+            </button>
+            <button
+              onClick={() => {
+                setLanguage('en')
+              }}
+              className={`flex-1 px-3 py-2 rounded-lg font-medium transition-colors text-sm ${
+                language === 'en'
+                  ? 'bg-green-600 text-white'
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              }`}
+            >
+              English
+            </button>
+          </div>
+
+          {/* Logout */}
           <button
             onClick={async () => {
               await logout()
@@ -66,7 +110,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium transition-colors"
           >
             <LogOut className="w-5 h-5" />
-            <span>लॉगआउट</span>
+            <span>{t('nav.logout')}</span>
           </button>
         </div>
       </aside>
@@ -75,7 +119,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
       <div className="flex-1 flex flex-col min-h-screen">
         {/* Mobile Header */}
         <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-          <h1 className="text-xl font-bold text-slate-900">दैयरी हिसाब</h1>
+          <h1 className="text-xl font-bold text-slate-900">{t('app.title')}</h1>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="p-2 hover:bg-slate-100 rounded-lg"

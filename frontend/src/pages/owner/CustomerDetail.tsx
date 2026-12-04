@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { useTranslation } from '../../hooks/useTranslation'
 import PageHeader from '../../components/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -13,6 +14,7 @@ export default function CustomerDetail() {
   const navigate = useNavigate()
   const { showToast } = useToast()
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
   
   const [editMode, setEditMode] = useState(false)
   const [showAddDelivery, setShowAddDelivery] = useState(false)
@@ -98,12 +100,12 @@ export default function CustomerDetail() {
   const updateCustomerMutation = useMutation({
     mutationFn: (data: any) => api.patch(`/customers/${id}`, data),
     onSuccess: () => {
-      showToast('success', 'ग्राहक अपडेट हुआ')
+      showToast('success', t('customer.updated'))
       queryClient.invalidateQueries({ queryKey: ['customer', id] })
       setEditMode(false)
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'अपडेट विफल')
+      showToast('error', err.response?.data?.error || t('msg.operation_failed'))
     },
   })
 
@@ -119,7 +121,7 @@ export default function CustomerDetail() {
         notes: data.notes || '',
       }),
     onSuccess: () => {
-      showToast('success', 'डिलीवरी जोड़ी गई')
+      showToast('success', t('delivery.added'))
       queryClient.invalidateQueries({ queryKey: ['customer-ledger', id, dateRange] })
       setShowAddDelivery(false)
       setNewDelivery({
@@ -131,7 +133,7 @@ export default function CustomerDetail() {
       })
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'डिलीवरी जोड़ने में विफल')
+      showToast('error', err.response?.data?.error || t('delivery.failed'))
     },
   })
 
@@ -150,7 +152,7 @@ export default function CustomerDetail() {
       })
     },
     onSuccess: () => {
-      showToast('success', 'वस्तु जोड़ी गई')
+      showToast('success', t('deduction.item_issued'))
       queryClient.invalidateQueries({ queryKey: ['customer-ledger', id, dateRange] })
       setShowIssueItem(false)
       setNewItem({
@@ -161,7 +163,7 @@ export default function CustomerDetail() {
       })
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'वस्तु जोड़ने में विफल')
+      showToast('error', err.response?.data?.error || t('deduction.failed'))
     },
   })
 
@@ -180,7 +182,7 @@ export default function CustomerDetail() {
       })
     },
     onSuccess: () => {
-      showToast('success', 'भुगतान दर्ज किया गया')
+      showToast('success', t('payment.recorded'))
       queryClient.invalidateQueries({ queryKey: ['customer-ledger', id, dateRange] })
       setShowRecordPayment(false)
       setNewPayment({
@@ -191,7 +193,7 @@ export default function CustomerDetail() {
       })
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'भुगतान दर्ज करने में विफल')
+      showToast('error', err.response?.data?.error || t('msg.operation_failed'))
     },
   })
 
@@ -204,13 +206,13 @@ export default function CustomerDetail() {
         description: data.description || '',
       }),
     onSuccess: () => {
-      showToast('success', 'वस्तु प्रकार बनाया गया!')
+      showToast('success', t('itemtype.added'))
       queryClient.invalidateQueries({ queryKey: ['itemTypes'] })
       setShowCreateItem(false)
       setNewItemType({ name: '', unitPrice: '', description: '' })
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'वस्तु प्रकार बनाने में विफल')
+      showToast('error', err.response?.data?.error || t('msg.operation_failed'))
     },
   })
 
@@ -218,17 +220,17 @@ export default function CustomerDetail() {
   const verifyMutation = useMutation({
     mutationFn: (deductionId: string) => api.patch(`/deductions/${deductionId}/verify`, {}),
     onSuccess: () => {
-      showToast('success', 'वस्तु सत्यापित की गई')
+      showToast('success', t('deduction.verified'))
       queryClient.invalidateQueries({ queryKey: ['customer-ledger', id, dateRange] })
     },
   })
 
   if (isLoading) {
-    return <div className="p-8 text-center text-slate-500">लोड हो रहा है...</div>
+    return <div className="p-8 text-center text-slate-500">{t('common.loading')}</div>
   }
 
   if (!customer) {
-    return <div className="p-8 text-center text-slate-500">ग्राहक नहीं मिला</div>
+    return <div className="p-8 text-center text-slate-500">{t('msg.no_found')}</div>
   }
 
   const summary = ledger?.summary || {
@@ -247,7 +249,7 @@ export default function CustomerDetail() {
     <div className="min-h-screen bg-slate-50">
       <PageHeader
         title={customer.name}
-        subtitle="ग्राहक के खाते का विवरण"
+        subtitle={t('customer.detail_header')}
       />
 
       <div className="max-w-7xl mx-auto p-6">
@@ -257,7 +259,7 @@ export default function CustomerDetail() {
           className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 font-medium"
         >
           <ArrowLeft className="w-5 h-5" />
-          वापस जाएं
+          {t('common.back')}
         </button>
 
         {/* Customer Info Card */}
@@ -265,30 +267,30 @@ export default function CustomerDetail() {
           <div className="flex justify-between items-start mb-4">
             <div>
               <h2 className="text-3xl font-bold text-slate-900">{customer.name}</h2>
-              <p className="text-slate-600 mt-1">कोड: {customer.code}</p>
+              <p className="text-slate-600 mt-1">{t('customer.code')}: {customer.code}</p>
             </div>
             <Button
               onClick={() => setEditMode(!editMode)}
               className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
             >
               <Edit2 className="w-4 h-4" />
-              संपादित करें
+              {t('customer.edit_btn')}
             </Button>
           </div>
 
           {!editMode ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <p className="text-sm text-slate-600">फोन</p>
+                <p className="text-sm text-slate-600">{t('common.phone')}</p>
                 <p className="text-lg font-medium text-slate-900">{customer.phone || '-'}</p>
               </div>
               <div>
-                <p className="text-sm text-slate-600">गाँव</p>
+                <p className="text-sm text-slate-600">{t('common.village')}</p>
                 <p className="text-lg font-medium text-slate-900">{customer.village || '-'}</p>
               </div>
               <div>
-                <p className="text-sm text-slate-600">स्थिति</p>
-                <p className="text-lg font-medium text-green-600">सक्रिय</p>
+                <p className="text-sm text-slate-600">{t('profile.account_status')}</p>
+                <p className="text-lg font-medium text-green-600">{t('status.active')}</p>
               </div>
             </div>
           ) : (
@@ -300,19 +302,19 @@ export default function CustomerDetail() {
               className="grid grid-cols-1 md:grid-cols-2 gap-4"
             >
               <Input
-                label="नाम"
+                label={t('common.name')}
                 type="text"
                 value={editForm.name}
                 disabled
               />
               <Input
-                label="फोन"
+                label={t('common.phone')}
                 type="tel"
                 value={editForm.phone}
                 onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
               />
               <Input
-                label="गाँव"
+                label={t('common.village')}
                 type="text"
                 value={editForm.village}
                 onChange={(e) => setEditForm({ ...editForm, village: e.target.value })}
@@ -323,14 +325,14 @@ export default function CustomerDetail() {
                   disabled={updateCustomerMutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700 text-white w-full"
                 >
-                  {updateCustomerMutation.isPending ? 'Save हो रहा है...' : 'सहेजें'}
+                  {updateCustomerMutation.isPending ? t('common.updating') : t('common.save')}
                 </Button>
                 <Button
                   type="button"
                   onClick={() => setEditMode(false)}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 w-full"
                 >
-                  रद्द करें
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -342,7 +344,7 @@ export default function CustomerDetail() {
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">कुल मात्रा</p>
+                <p className="text-sm text-slate-600">{t('customer.total_quantity')}</p>
                 <p className="text-2xl font-bold text-slate-900 mt-2">{summary.totalMilk.toFixed(1)}L</p>
               </div>
               <TrendingUp className="w-8 h-8 text-blue-500 opacity-20" />
@@ -352,7 +354,7 @@ export default function CustomerDetail() {
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">दूध राशि</p>
+                <p className="text-sm text-slate-600">{t('customer.milk_amount')}</p>
                 <p className="text-2xl font-bold text-slate-900 mt-2">₹{(summary.totalMilkAmount || 0).toFixed(2)}</p>
               </div>
               <IndianRupee className="w-8 h-8 text-purple-500 opacity-20" />
@@ -362,7 +364,7 @@ export default function CustomerDetail() {
           <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg shadow-sm border border-orange-200 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">वस्तु काटी</p>
+                <p className="text-sm text-slate-600">{t('customer.items_issued')}</p>
                 <p className="text-2xl font-bold text-slate-900 mt-2">₹{(summary.totalItemsIssued || 0).toFixed(2)}</p>
               </div>
               <Package className="w-8 h-8 text-orange-500 opacity-20" />
@@ -372,7 +374,7 @@ export default function CustomerDetail() {
               <div className={`bg-gradient-to-br ${balanceBg} rounded-lg shadow-sm border p-4`}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">बकाया बैलेंस</p>
+                <p className="text-sm text-slate-600">{t('customer.balance')}</p>
                 <p className={`text-2xl font-bold mt-2 ${balanceColor}`}>
                   ₹{Math.abs(summary.outstandingBalance).toFixed(2)}
                 </p>
@@ -394,31 +396,31 @@ export default function CustomerDetail() {
                     : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                {range_opt === '1month' ? '1 महीना' : '2 महीने'}
+                {range_opt === '1month' ? t('customer.1_month') : t('customer.2_months')}
               </button>
             ))}
           </div>
           <div className="flex-1" />
           <Button onClick={() => setShowAddDelivery(!showAddDelivery)} className="bg-green-600 hover:bg-green-700 text-white">
-            + डिलीवरी जोड़ें
+            {t('customer.add_delivery')}
           </Button>
           <Button onClick={() => setShowIssueItem(!showIssueItem)} className="bg-orange-600 hover:bg-orange-700 text-white">
-            + वस्तु दें
+            {t('customer.issue_item')}
           </Button>
           <Button onClick={() => setShowRecordPayment(!showRecordPayment)} className="bg-blue-600 hover:bg-blue-700 text-white">
-            + भुगतान दर्ज करें
+            {t('customer.record_payment')}
           </Button>
         </div>
 
         {/* Add Delivery Form */}
         {showAddDelivery && (
           <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
-            <h3 className="text-lg font-semibold mb-4">नई डिलीवरी जोड़ें - {customer.name}</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('delivery.form_title')}{customer.name}</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 if (!newDelivery.quantity || !newDelivery.rate) {
-                  showToast('error', 'मात्रा और दर दोनों जरूरी हैं')
+                  showToast('error', t('validation.amount_quantity'))
                   return
                 }
                 addDeliveryMutation.mutate(newDelivery)
@@ -426,7 +428,7 @@ export default function CustomerDetail() {
               className="space-y-4"
             >
               <Input
-                label="तारीख"
+                label={t('common.date')}
                 type="date"
                 value={newDelivery.date}
                 onChange={(e) => setNewDelivery({ ...newDelivery, date: e.target.value })}
@@ -434,33 +436,33 @@ export default function CustomerDetail() {
               />
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">शिफ्ट (optional)</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('delivery.shift')}</label>
                 <select
                   value={newDelivery.shift}
                   onChange={(e) => setNewDelivery({ ...newDelivery, shift: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg"
                 >
-                  <option value="morning">🌅 सुबह</option>
-                  <option value="evening">🌙 शाम</option>
-                  <option value="other">अन्य</option>
+                  <option value="morning">{t('delivery.morning')}</option>
+                  <option value="evening">{t('delivery.evening')}</option>
+                  <option value="other">{t('delivery.other')}</option>
                 </select>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <Input
-                  label="मात्रा (लीटर) *"
+                  label={t('delivery.quantity_liter')}
                   type="number"
                   step="0.1"
-                  placeholder="5.5"
+                  placeholder={t('delivery.quantity_ph')}
                   value={newDelivery.quantity}
                   onChange={(e) => setNewDelivery({ ...newDelivery, quantity: e.target.value })}
                   required
                 />
                 <Input
-                  label="दर (₹/लीटर) * - पूरे नंबर में"
+                  label={t('delivery.rate')}
                   type="number"
                   step="1"
-                  placeholder="60"
+                  placeholder={t('delivery.rate_ph')}
                   value={newDelivery.rate}
                   onChange={(e) => {
                     let val = e.target.value
@@ -474,11 +476,11 @@ export default function CustomerDetail() {
               </div>
 
               <Input
-                label="नोट्स (optional)"
+                label={t('customer.add_form')}
                 type="text"
                 value={newDelivery.notes}
                 onChange={(e) => setNewDelivery({ ...newDelivery, notes: e.target.value })}
-                placeholder="अतिरिक्त जानकारी..."
+                placeholder={t('delivery.notes_ph')}
               />
 
               <div className="flex gap-2">
@@ -487,14 +489,14 @@ export default function CustomerDetail() {
                   disabled={addDeliveryMutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                 >
-                  {addDeliveryMutation.isPending ? 'जोड़ा जा रहा है...' : 'जोड़ें'}
+                  {addDeliveryMutation.isPending ? t('common.creating') : t('common.add')}
                 </Button>
                 <Button
                   type="button"
                   onClick={() => setShowAddDelivery(false)}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 flex-1"
                 >
-                  रद्द करें
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -504,13 +506,13 @@ export default function CustomerDetail() {
         {/* Issue Item Form */}
         {showIssueItem && (
           <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
-            <h3 className="text-lg font-semibold mb-4">वस्तु दें - {customer.name}</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('deduction.issue_to')}{customer.name}</h3>
             
             {itemTypes.length === 0 ? (
               <div className="p-6 bg-blue-50 rounded-lg border border-blue-200 text-center">
-                <p className="text-blue-900 font-medium mb-3">⚠️ कोई वस्तु प्रकार नहीं मिल रहा</p>
+                <p className="text-blue-900 font-medium mb-3">{t('deduction.no_items_found')}</p>
                 <p className="text-sm text-blue-800 mb-4">
-                  पहले वस्तु प्रकार setup करने होंगे। जैसे: Choker, Feed, etc.
+                  {t('deduction.no_items_desc')}
                 </p>
                 <div className="flex gap-2 justify-center">
                   <Button
@@ -518,14 +520,14 @@ export default function CustomerDetail() {
                     onClick={() => setShowCreateItem(true)}
                     className="bg-green-600 hover:bg-green-700 text-white"
                   >
-                    + यहीं बनाएं
+                    {t('deduction.create_here')}
                   </Button>
                   <Button
                     type="button"
                     onClick={() => setShowIssueItem(false)}
                     className="bg-gray-300 hover:bg-gray-400 text-slate-900"
                   >
-                    बंद करें
+                    {t('common.close')}
                   </Button>
                 </div>
               </div>
@@ -538,7 +540,7 @@ export default function CustomerDetail() {
                 className="space-y-4"
               >
                 <Input
-                  label="तारीख"
+                  label={t('common.date')}
                   type="date"
                   value={newItem.date}
                   onChange={(e) => setNewItem({ ...newItem, date: e.target.value })}
@@ -546,38 +548,38 @@ export default function CustomerDetail() {
                 />
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">वस्तु चुनें</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('deduction.select_item')}</label>
                   <select
                     value={newItem.itemTypeId}
                     onChange={(e) => setNewItem({ ...newItem, itemTypeId: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     required
                   >
-                    <option value="">-- वस्तु चुनें --</option>
+                    <option value="">{t('deduction.select_item_ph')}</option>
                     {itemTypes.map((it: any) => (
                       <option key={it._id} value={it._id}>
-                        {it.name} (₹{it.unitPrice} प्रति यूनिट)
+                        {it.name} (₹{it.unitPrice} {t('common.quantity')})
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <Input
-                  label="मात्रा"
+                  label={t('common.quantity')}
                   type="number"
                   step="1"
-                  placeholder="जैसे: 2"
+                  placeholder={t('deduction.quantity_ph')}
                   value={newItem.quantity}
                 onChange={(e) => setNewItem({ ...newItem, quantity: e.target.value })}
                 required
               />
 
               <Input
-                label="नोट्स (optional)"
+                label={t('common.note')}
                 type="text"
                 value={newItem.notes}
                 onChange={(e) => setNewItem({ ...newItem, notes: e.target.value })}
-                placeholder="अतिरिक्त जानकारी..."
+                placeholder={t('delivery.notes_ph')}
               />
 
               <div className="flex gap-2">
@@ -586,14 +588,14 @@ export default function CustomerDetail() {
                   disabled={issueItemMutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                 >
-                  {issueItemMutation.isPending ? 'दिया जा रहा है...' : 'वस्तु दें'}
+                  {issueItemMutation.isPending ? t('common.creating') : t('deduction.issue_item')}
                 </Button>
                 <Button
                   type="button"
                   onClick={() => setShowIssueItem(false)}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 flex-1"
                 >
-                  रद्द करें
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -604,7 +606,7 @@ export default function CustomerDetail() {
         {/* Record Payment Form */}
         {showRecordPayment && (
           <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
-            <h3 className="text-lg font-semibold mb-4">भुगतान दर्ज करें - {customer.name}</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('payment.record')} - {customer.name}</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -613,7 +615,7 @@ export default function CustomerDetail() {
               className="space-y-4"
             >
               <Input
-                label="तारीख"
+                label={t('common.date')}
                 type="date"
                 value={newPayment.date}
                 onChange={(e) => setNewPayment({ ...newPayment, date: e.target.value })}
@@ -621,33 +623,33 @@ export default function CustomerDetail() {
               />
 
               <Input
-                label="राशि (₹)"
+                label={t('common.amount')}
                 type="number"
                 step="1"
-                placeholder="1000"
+                placeholder={t('payment.amount_ph')}
                 value={newPayment.amount}
                 onChange={(e) => setNewPayment({ ...newPayment, amount: e.target.value })}
                 required
               />
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">भुगतान विधि</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('payment.method')}</label>
                 <select
                   value={newPayment.method}
                   onChange={(e) => setNewPayment({ ...newPayment, method: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  <option value="cash">नकद</option>
-                  <option value="upi">UPI</option>
-                  <option value="bank">बैंक ट्रांसफर</option>
-                  <option value="other">अन्य</option>
+                  <option value="cash">{t('payment.cash')}</option>
+                  <option value="upi">{t('payment.upi')}</option>
+                  <option value="bank">{t('payment.bank_transfer')}</option>
+                  <option value="other">{t('payment.other')}</option>
                 </select>
               </div>
 
               <Input
-                label="संदर्भ (optional)"
+                label={t('payment.reference')}
                 type="text"
-                placeholder="UPI ID, चेक नंबर, आदि"
+                placeholder={t('payment.ref_ph')}
                 value={newPayment.reference}
                 onChange={(e) => setNewPayment({ ...newPayment, reference: e.target.value })}
               />
@@ -658,14 +660,14 @@ export default function CustomerDetail() {
                   disabled={recordPaymentMutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                 >
-                  {recordPaymentMutation.isPending ? 'दर्ज किया जा रहा है...' : 'भुगतान दर्ज करें'}
+                  {recordPaymentMutation.isPending ? t('common.updating') : t('payment.record')}
                 </Button>
                 <Button
                   type="button"
                   onClick={() => setShowRecordPayment(false)}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 flex-1"
                 >
-                  रद्द करें
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -675,12 +677,12 @@ export default function CustomerDetail() {
         {/* Create Item Type Form */}
         {showCreateItem && (
           <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
-            <h3 className="text-lg font-semibold mb-4">✨ नई वस्तु प्रकार बनाएं</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('deduction.create_item_type')}</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 if (!newItemType.name.trim() || !newItemType.unitPrice) {
-                  showToast('error', 'नाम और दर दोनों जरूरी हैं')
+                  showToast('error', t('validation.name_required'))
                   return
                 }
                 createItemTypeMutation.mutate(newItemType)
@@ -688,33 +690,33 @@ export default function CustomerDetail() {
               className="space-y-4"
             >
               <Input
-                label="वस्तु का नाम"
+                label={t('itemtype.name')}
                 type="text"
-                placeholder="जैसे: चोकर, फीड, दलिया"
+                placeholder={t('itemtype.name_ph')}
                 value={newItemType.name}
                 onChange={(e) => setNewItemType({ ...newItemType, name: e.target.value })}
                 required
               />
               <Input
-                label="दर (₹ प्रति यूनिट)"
+                label={t('itemtype.unit_price')}
                 type="number"
                 step="1"
-                placeholder="जैसे: 100"
+                placeholder={t('itemtype.unit_ph')}
                 value={newItemType.unitPrice}
                 onChange={(e) => setNewItemType({ ...newItemType, unitPrice: e.target.value })}
                 required
               />
               <Input
-                label="विवरण (optional)"
+                label={t('itemtype.description')}
                 type="text"
-                placeholder="अतिरिक्त जानकारी..."
+                placeholder={t('itemtype.desc_ph')}
                 value={newItemType.description}
                 onChange={(e) => setNewItemType({ ...newItemType, description: e.target.value })}
               />
 
               <div className="bg-blue-50 p-3 rounded border border-blue-200">
                 <p className="text-xs text-blue-800">
-                  💡 यह वस्तु बन जाने के बाद, आप इसे "वस्तु दें" में use कर सकते हैं।
+                  💡 {t('deduction.create_desc')}
                 </p>
               </div>
 
@@ -724,17 +726,17 @@ export default function CustomerDetail() {
                   disabled={createItemTypeMutation.isPending}
                   className="bg-green-600 hover:bg-green-700 text-white flex-1"
                 >
-                  {createItemTypeMutation.isPending ? 'बनाया जा रहा है...' : '✓ बनाएं'}
+                  {createItemTypeMutation.isPending ? t('common.creating') : '✓ ' + t('common.add')}
                 </Button>
                 <Button
                   type="button"
                   onClick={() => {
                     setShowCreateItem(false)
-                    setShowIssueItem(true) // Show issue item form again
+                    setShowIssueItem(true)
                   }}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 flex-1"
                 >
-                  बंद करें
+                  {t('common.close')}
                 </Button>
               </div>
             </form>
@@ -744,22 +746,22 @@ export default function CustomerDetail() {
         {/* Detailed Deliveries List */}
         <div className="bg-white rounded-lg shadow-md border border-slate-200 overflow-hidden mb-6">
           <div className="p-6 border-b border-slate-200">
-            <h3 className="text-lg font-semibold text-slate-900">🚚 डिलीवरी का विवरण (सभी)</h3>
-            <p className="text-sm text-slate-600 mt-1">हर एक डिलीवरी entry अलग से दिखाई गई है</p>
+            <h3 className="text-lg font-semibold text-slate-900">{t('delivery.details')}</h3>
+            <p className="text-sm text-slate-600 mt-1">{t('delivery.detail_desc')}</p>
           </div>
 
           <div className="overflow-x-auto">
             {!ledger || !ledger.transactions.length ? (
-              <div className="p-8 text-center text-slate-500">इस अवधि में कोई डिलीवरी नहीं</div>
+              <div className="p-8 text-center text-slate-500">{t('delivery.no_data')}</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="px-4 py-3 text-left font-semibold text-slate-700">तारीख</th>
-                    <th className="px-4 py-3 text-left font-semibold text-slate-700">शिफ्ट</th>
-                    <th className="px-4 py-3 text-right font-semibold text-slate-700">मात्रा (L)</th>
-                    <th className="px-4 py-3 text-right font-semibold text-slate-700">दर (₹/L)</th>
-                    <th className="px-4 py-3 text-right font-semibold text-slate-700">कुल राशि</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-700">{t('common.date')}</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-700">{t('delivery.table.shift')}</th>
+                    <th className="px-4 py-3 text-right font-semibold text-slate-700">{t('delivery.table.quantity')}</th>
+                    <th className="px-4 py-3 text-right font-semibold text-slate-700">{t('delivery.table.rate')}</th>
+                    <th className="px-4 py-3 text-right font-semibold text-slate-700">{t('common.total')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -777,9 +779,9 @@ export default function CustomerDetail() {
                               tx.shift === 'evening' ? 'bg-indigo-100 text-indigo-800' :
                               'bg-slate-100 text-slate-800'
                             }`}>
-                              {tx.shift === 'morning' ? '🌅 सुबह' : 
-                               tx.shift === 'evening' ? '🌙 शाम' : 
-                               'अन्य'}
+                              {tx.shift === 'morning' ? t('delivery.morning') : 
+                               tx.shift === 'evening' ? t('delivery.evening') : 
+                               t('delivery.other')}
                             </span>
                           </td>
                           <td className="px-4 py-3 text-right font-medium text-slate-900">
@@ -803,22 +805,22 @@ export default function CustomerDetail() {
         {/* Transactions Summary Table */}
         <div className="bg-white rounded-lg shadow-md border border-slate-200 overflow-hidden mb-6">
           <div className="p-6 border-b border-slate-200">
-            <h3 className="text-lg font-semibold text-slate-900">📋 दैनिक सारांश</h3>
+            <h3 className="text-lg font-semibold text-slate-900">📋 {t('common.details')}</h3>
           </div>
 
           <div className="overflow-x-auto">
             {!ledger || ledger.transactions.length === 0 ? (
-              <div className="p-8 text-center text-slate-500">इस अवधि में कोई लेनदेन नहीं</div>
+              <div className="p-8 text-center text-slate-500">{t('supplier.no_transactions')}</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="px-4 py-3 text-left font-semibold text-slate-700">तारीख</th>
-                    <th className="px-4 py-3 text-left font-semibold text-slate-700">दूध (L)</th>
-                    <th className="px-4 py-3 text-left font-semibold text-slate-700">दूध राशि</th>
-                    <th className="px-4 py-3 text-left font-semibold text-slate-700">वस्तु/कटौती</th>
-                    <th className="px-4 py-3 text-left font-semibold text-slate-700">भुगतान</th>
-                    <th className="px-4 py-3 text-right font-semibold text-slate-700">बैलेंस</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-700">{t('common.date')}</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-700">{t('delivery.table.quantity')}</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-700">{t('customer.milk_amount')}</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-700">{t('customer.items_issued')}</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-700">{t('payment.table.amount')}</th>
+                    <th className="px-4 py-3 text-right font-semibold text-slate-700">{t('customer.balance')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -842,9 +844,9 @@ export default function CustomerDetail() {
                                         onClick={() => verifyMutation.mutate(tx.deductionId)}
                                         disabled={verifyMutation.isPending}
                                         className="text-xs px-2 py-1 bg-orange-100 text-orange-700 rounded hover:bg-orange-200 disabled:opacity-50"
-                                        title="सत्यापित करें"
+                                        title={t('deduction.verify_btn')}
                                       >
-                                        {verifyMutation.isPending ? '...' : 'सत्यापित'}
+                                        {verifyMutation.isPending ? '...' : t('deduction.verify_btn')}
                                       </button>
                                     )}
                                     {tx.verified && (
@@ -886,12 +888,12 @@ export default function CustomerDetail() {
         {/* Items Breakdown */}
         {Object.keys(summary.itemsBreakdown).length > 0 && (
           <div className="bg-white rounded-lg shadow-md border border-slate-200 p-6 mb-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4">वस्तु विवरण</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-4">{t('itemtype.table.desc')}</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {Object.entries(summary.itemsBreakdown).map(([itemName, data]: any) => (
                 <div key={itemName} className="bg-slate-50 p-4 rounded-lg border border-slate-200">
                   <p className="font-medium text-slate-900">{itemName}</p>
-                  <p className="text-sm text-slate-600 mt-1">मात्रा: {data.quantity}</p>
+                  <p className="text-sm text-slate-600 mt-1">{t('common.quantity')}: {data.quantity}</p>
                   <p className="text-lg font-semibold text-orange-600 mt-2">₹{data.amount.toFixed(0)}</p>
                 </div>
               ))}
@@ -901,35 +903,35 @@ export default function CustomerDetail() {
 
         {/* Billing Summary - Complete Account Overview */}
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg shadow-md border border-blue-200 p-8 mb-6">
-          <h3 className="text-2xl font-bold text-slate-900 mb-6">📊 बिलिंग सारांश</h3>
+          <h3 className="text-2xl font-bold text-slate-900 mb-6">📊 {t('reports.report_type')}</h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Total Milk */}
             <div className="bg-white rounded-lg p-4 border border-blue-100">
-              <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">कुल दूध</p>
+              <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">{t('customer.total_quantity')}</p>
               <p className="text-3xl font-bold text-blue-600 mt-2">{summary.totalMilk.toFixed(1)}L</p>
-              <p className="text-xs text-slate-500 mt-1">लीटर</p>
+              <p className="text-xs text-slate-500 mt-1">{t('common.quantity')}</p>
             </div>
 
             {/* Total Milk Amount */}
             <div className="bg-white rounded-lg p-4 border border-purple-100">
-              <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">दूध राशि</p>
+              <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">{t('customer.milk_amount')}</p>
               <p className="text-3xl font-bold text-purple-600 mt-2">₹{summary.totalMilkAmount.toFixed(0)}</p>
-              <p className="text-xs text-slate-500 mt-1">कुल बिक्री</p>
+              <p className="text-xs text-slate-500 mt-1">{t('reports.total_sales')}</p>
             </div>
 
             {/* Total Items/Deductions */}
             <div className="bg-white rounded-lg p-4 border border-orange-100">
-              <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">वस्तु/कटौती</p>
+              <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">{t('customer.items_issued')}</p>
               <p className="text-3xl font-bold text-orange-600 mt-2">₹{summary.totalItemsIssued.toFixed(0)}</p>
-              <p className="text-xs text-slate-500 mt-1">घटाई गई राशि</p>
+              <p className="text-xs text-slate-500 mt-1">{t('common.amount')}</p>
             </div>
 
             {/* Total Payments */}
             <div className="bg-white rounded-lg p-4 border border-green-100">
-              <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">भुगतान प्राप्त</p>
+              <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">{t('payment.recorded')}</p>
               <p className="text-3xl font-bold text-green-600 mt-2">₹{summary.totalPayments.toFixed(0)}</p>
-              <p className="text-xs text-slate-500 mt-1">जमा की गई राशि</p>
+              <p className="text-xs text-slate-500 mt-1">{t('common.amount')}</p>
             </div>
           </div>
 
@@ -943,7 +945,7 @@ export default function CustomerDetail() {
           }`}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm uppercase tracking-wider text-slate-600 font-semibold">बकाया बैलेंस (ग्राहक को देना)</p>
+                <p className="text-sm uppercase tracking-wider text-slate-600 font-semibold">{t('customer.balance')}</p>
                 <p className={`text-4xl font-bold mt-2 ${
                   summary.outstandingBalance > 0 
                     ? 'text-green-700' 
@@ -955,11 +957,11 @@ export default function CustomerDetail() {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-slate-600 mb-2">गणना:</p>
+                <p className="text-xs text-slate-600 mb-2">{t('common.note')}:</p>
                 <p className="text-xs text-slate-700 leading-relaxed">
-                  {summary.totalMilkAmount.toFixed(0)} (दूध)<br/>
-                  - {summary.totalItemsIssued.toFixed(0)} (वस्तु)<br/>
-                  - {summary.totalPayments.toFixed(0)} (भुगतान)<br/>
+                  {summary.totalMilkAmount.toFixed(0)} ({t('customer.milk_amount')})<br/>
+                  - {summary.totalItemsIssued.toFixed(0)} ({t('customer.items_issued')})<br/>
+                  - {summary.totalPayments.toFixed(0)} ({t('payment.recorded')})<br/>
                   = {Math.abs(summary.outstandingBalance).toFixed(0)}
                 </p>
               </div>
@@ -968,21 +970,21 @@ export default function CustomerDetail() {
             {summary.outstandingBalance > 0 && (
               <div className="mt-4 p-3 bg-white rounded border border-green-200">
                 <p className="text-sm text-green-800">
-                  ✅ ग्राहक को <strong>₹{summary.outstandingBalance.toFixed(0)}</strong> देना बाकी है
+                  ✅ {t('supplier.we_owe')} <strong>₹{summary.outstandingBalance.toFixed(0)}</strong>
                 </p>
               </div>
             )}
             {summary.outstandingBalance < 0 && (
               <div className="mt-4 p-3 bg-white rounded border border-orange-200">
                 <p className="text-sm text-orange-800">
-                  ⚠️ ग्राहक ने <strong>₹{Math.abs(summary.outstandingBalance).toFixed(0)}</strong> अतिरिक्त दिया है
+                  ⚠️ {t('supplier.they_owe')} <strong>₹{Math.abs(summary.outstandingBalance).toFixed(0)}</strong>
                 </p>
               </div>
             )}
             {summary.outstandingBalance === 0 && (
               <div className="mt-4 p-3 bg-white rounded border border-slate-200">
                 <p className="text-sm text-slate-800">
-                  ✅ खाता समायोजित है - कोई बकाया नहीं
+                  ✅ {t('supplier.settled')}
                 </p>
               </div>
             )}
@@ -990,9 +992,9 @@ export default function CustomerDetail() {
 
           {/* Quick Actions */}
           <div className="mt-6 p-4 bg-white rounded-lg border border-slate-200">
-            <p className="text-sm font-semibold text-slate-700 mb-3">⚡ क्विक एक्शन:</p>
+            <p className="text-sm font-semibold text-slate-700 mb-3">⚡ {t('common.actions')}:</p>
             <p className="text-xs text-slate-600 leading-relaxed">
-              डिलीवरी जोड़ने, वस्तु देने या भुगतान दर्ज करने के लिए ऊपर दिए गए बटन का उपयोग करें। 
+              {t('common.note')} डिलीवरी जोड़ने, वस्तु देने या भुगतान दर्ज करने के लिए ऊपर दिए गए बटन का उपयोग करें। 
               सभी लेनदेन तुरंत दिखाई देंगे और बैलेंस स्वचालित रूप से अपडेट होगा।
             </p>
           </div>

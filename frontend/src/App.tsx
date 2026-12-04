@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthContext, useAuthState } from './hooks/useAuth'
 import { ToastProvider } from './components/ui/Toast'
+import { LanguageProvider } from './contexts/LanguageContext'
 import OwnerLayout from './components/OwnerLayout'
 
 // Auth pages
@@ -46,7 +47,8 @@ export default function App() {
   return (
     <ToastProvider>
       <AuthContext.Provider value={auth}>
-        <BrowserRouter>
+        <LanguageProvider>
+          <BrowserRouter>
           <Routes>
             {/* Public routes */}
             <Route path="/login" element={
@@ -147,6 +149,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
+        </LanguageProvider>
       </AuthContext.Provider>
     </ToastProvider>
   )

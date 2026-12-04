@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { useTranslation } from '../../hooks/useTranslation'
 import PageHeader from '../../components/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -9,6 +10,7 @@ import { Plus, Eye } from 'lucide-react'
 import { useToast } from '../../components/ui/Toast'
 
 export default function Customers() {
+  const { t } = useTranslation()
   const [showForm, setShowForm] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -55,7 +57,7 @@ export default function Customers() {
       }
     },
     onSuccess: () => {
-      showToast('success', editId ? 'ग्राहक अपडेट हो गया' : 'ग्राहक जोड़ा गया')
+      showToast('success', editId ? t('customer.saved') : t('customer.added'))
       queryClient.invalidateQueries({ queryKey: ['customers'] })
       setShowForm(false)
       setEditId(null)
@@ -74,7 +76,7 @@ export default function Customers() {
       })
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'कुछ गड़बड़ हुई')
+      showToast('error', err.response?.data?.error || t('common.error'))
     },
   })
 
@@ -82,11 +84,11 @@ export default function Customers() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/customers/${id}`),
     onSuccess: () => {
-      showToast('success', 'ग्राहक हटा दिया गया। उनका सभी data/credit भी डिलीट हो गया।')
+      showToast('success', t('customer.deleted'))
       queryClient.invalidateQueries({ queryKey: ['customers'] })
     },
     onError: (err: any) => {
-      showToast('error', err.response?.data?.error || 'ग्राहक नहीं हटाया जा सका')
+      showToast('error', err.response?.data?.error || t('common.error'))
     },
   })
 
@@ -111,7 +113,7 @@ export default function Customers() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.name.trim()) {
-      showToast('error', 'नाम जरूरी है')
+      showToast('error', t('validation.name_required'))
       return
     }
     mutation.mutate({
@@ -130,7 +132,7 @@ export default function Customers() {
   }
 
   const handleDeleteClick = (customer: any) => {
-    if (window.confirm(`⚠️ ${customer.name} को delete करेंगे? सभी data/credit DELETE हो जाएगा और recover नहीं हो सकता।\n\nक्या आप सुनिश्चित हैं?`)) {
+    if (window.confirm(`⚠️ ${customer.name} ${t('customer.delete_confirm')}? ${t('msg.deleted_permanently')} ${t('msg.recovery_not_possible')}`)) {
       deleteMutation.mutate(customer._id)
     }
   }
@@ -138,14 +140,14 @@ export default function Customers() {
   return (
     <div className="min-h-screen bg-slate-50">
       <PageHeader
-        title="ग्राहक प्रबंधन"
-        subtitle="अपने सभी दूध ग्राहकों को प्रबंधित करें"
+        title={t('customer.title')}
+        subtitle={t('customer.subtitle')}
       />
 
       <div className="max-w-6xl mx-auto p-6">
         {/* Header with Add Button */}
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-slate-900">ग्राहक सूची</h2>
+          <h2 className="text-2xl font-bold text-slate-900">{t('customer.list')}</h2>
           <Button
             onClick={() => {
               setShowForm(true)
@@ -167,16 +169,16 @@ export default function Customers() {
             className="bg-green-600 hover:bg-green-700 text-white"
           >
             <Plus className="w-5 h-5" />
-            नया ग्राहक जोड़ें
+            {t('customer.add_new')}
           </Button>
         </div>
 
         {/* Search Bar */}
         <div className="mb-6">
           <Input
-            label="ग्राहक खोजें"
+            label={t('customer.search')}
             type="text"
-            placeholder="नाम, कोड, या फोन नंबर से खोजें..."
+            placeholder={t('customer.search_ph')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -186,12 +188,12 @@ export default function Customers() {
         {showForm && (
           <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
             <h3 className="text-lg font-semibold mb-4">
-              {editId ? 'ग्राहक संपादित करें' : 'नया ग्राहक जोड़ें'}
+              {editId ? t('customer.edit_form') : t('customer.add_form')}
             </h3>
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Customer Type Selection */}
               <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                <label className="block text-sm font-semibold text-slate-900 mb-3">👤 ग्राहक का प्रकार *</label>
+                <label className="block text-sm font-semibold text-slate-900 mb-3">{t('customer.type')} *</label>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <label className="flex items-center p-3 border-2 rounded-lg cursor-pointer transition-colors" style={{borderColor: formData.customerType === 'milk_provider' ? '#16a34a' : '#e2e8f0'}}>
                     <input
@@ -201,7 +203,7 @@ export default function Customers() {
                       onChange={(e) => setFormData({ ...formData, customerType: e.target.value })}
                       className="mr-2"
                     />
-                    <span className="text-sm font-medium">🐄 दूध देने वाला (Farmer)</span>
+                    <span className="text-sm font-medium">{t('customer.milk_provider')}</span>
                   </label>
                   <label className="flex items-center p-3 border-2 rounded-lg cursor-pointer transition-colors" style={{borderColor: formData.customerType === 'milk_buyer' ? '#16a34a' : '#e2e8f0'}}>
                     <input
@@ -211,7 +213,7 @@ export default function Customers() {
                       onChange={(e) => setFormData({ ...formData, customerType: e.target.value })}
                       className="mr-2"
                     />
-                    <span className="text-sm font-medium">🛒 दूध लेने वाला (Buyer)</span>
+                    <span className="text-sm font-medium">{t('customer.milk_buyer')}</span>
                   </label>
                   <label className="flex items-center p-3 border-2 rounded-lg cursor-pointer transition-colors" style={{borderColor: formData.customerType === 'both' ? '#16a34a' : '#e2e8f0'}}>
                     <input
@@ -221,38 +223,38 @@ export default function Customers() {
                       onChange={(e) => setFormData({ ...formData, customerType: e.target.value })}
                       className="mr-2"
                     />
-                    <span className="text-sm font-medium">🔄 दोनों (Supplier)</span>
+                    <span className="text-sm font-medium">{t('customer.both')}</span>
                   </label>
                 </div>
               </div>
 
               {/* Basic Info */}
               <div className="border-t pt-4">
-                <h4 className="font-semibold text-slate-900 mb-3">📋 बुनियादी जानकारी</h4>
+                <h4 className="font-semibold text-slate-900 mb-3">{t('customer.info')}</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Input
-                    label="नाम *"
+                    label={t('common.name')} 
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
                   />
                   <Input
-                    label="कोड (Optional - Auto-generated)"
+                    label={t('customer.code')}
                     type="text"
-                    placeholder="जैसे: 101, SUP-001"
+                    placeholder={t('customer.code_ph')}
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                   />
                   <Input
-                    label="फोन नंबर"
+                    label={t('common.phone')}
                     type="tel"
-                    placeholder="10 digits"
+                    placeholder={t('customer.phone_ph')}
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   />
                   <Input
-                    label="गाँव"
+                    label={t('common.village')}
                     type="text"
                     value={formData.village}
                     onChange={(e) => setFormData({ ...formData, village: e.target.value })}
@@ -263,12 +265,12 @@ export default function Customers() {
               {/* Animal Type (only for milk providers) */}
               {(formData.customerType === 'milk_provider' || formData.customerType === 'both') && (
                 <div className="border-t pt-4">
-                  <h4 className="font-semibold text-slate-900 mb-3">🐄 पशु का प्रकार</h4>
+                  <h4 className="font-semibold text-slate-900 mb-3">{t('customer.animal_type')}</h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {[
-                      { value: 'cow', label: '🐄 गाय (Cow)' },
-                      { value: 'buffalo', label: '🐃 भैंस (Buffalo)' },
-                      { value: 'mixed', label: '🔄 मिश्रित (Mixed)' }
+                      { value: 'cow', label: '🐄' },
+                      { value: 'buffalo', label: '🐃' },
+                      { value: 'mixed', label: '🔄' }
                     ].map((type) => (
                       <label key={type.value} className="flex items-center p-3 border-2 rounded-lg cursor-pointer" style={{borderColor: formData.animalType === type.value ? '#3b82f6' : '#e2e8f0'}}>
                         <input
@@ -287,33 +289,33 @@ export default function Customers() {
 
               {/* Payment Details */}
               <div className="border-t pt-4">
-                <h4 className="font-semibold text-slate-900 mb-3">🏦 भुगतान विवरण</h4>
+                <h4 className="font-semibold text-slate-900 mb-3">{t('customer.payment_details')}</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Input
-                    label="UPI ID"
+                    label={t('customer.upi_id')}
                     type="text"
-                    placeholder="user@paytm"
+                    placeholder={t('customer.upi_ph')}
                     value={formData.upiId}
                     onChange={(e) => setFormData({ ...formData, upiId: e.target.value })}
                   />
                   <Input
-                    label="बैंक का नाम"
+                    label={t('customer.bank_name')}
                     type="text"
-                    placeholder="जैसे: HDFC, ICICI"
+                    placeholder={t('customer.bank_ph')}
                     value={formData.bankName}
                     onChange={(e) => setFormData({ ...formData, bankName: e.target.value })}
                   />
                   <Input
-                    label="खाता नंबर"
+                    label={t('customer.account_no')}
                     type="text"
-                    placeholder="Account Number"
+                    placeholder={t('common.name')}
                     value={formData.accountNumber}
                     onChange={(e) => setFormData({ ...formData, accountNumber: e.target.value })}
                   />
                   <Input
-                    label="IFSC कोड"
+                    label={t('customer.ifsc')}
                     type="text"
-                    placeholder="जैसे: HDFC0001234"
+                    placeholder={t('customer.ifsc_ph')}
                     value={formData.ifsc}
                     onChange={(e) => setFormData({ ...formData, ifsc: e.target.value })}
                   />
@@ -327,7 +329,7 @@ export default function Customers() {
                   disabled={mutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                 >
-                  {mutation.isPending ? 'सहेजा जा रहा है...' : editId ? '✓ अपडेट करें' : '✓ ग्राहक जोड़ें'}
+                  {mutation.isPending ? t('common.updating') : editId ? '✓ ' + t('common.edit') : '✓ ' + t('customer.add_new')}
                 </Button>
                 <Button
                   type="button"
@@ -350,7 +352,7 @@ export default function Customers() {
                   }}
                   className="bg-gray-300 hover:bg-gray-400 text-slate-900 px-6"
                 >
-                  रद्द करें
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -360,16 +362,16 @@ export default function Customers() {
         {/* Grid View - Better for showing all details */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           {isLoading ? (
-            <div className="col-span-full text-center py-12 text-slate-500">लोड हो रहा है...</div>
+            <div className="col-span-full text-center py-12 text-slate-500">{t('common.loading')}</div>
           ) : filteredCustomers.length === 0 ? (
             <div className="col-span-full text-center py-12 text-slate-500">
-              {searchQuery ? 'कोई मेल नहीं मिला।' : 'कोई ग्राहक नहीं।'}
+              {searchQuery ? t('msg.no_found') : t('common.no_records')}
               {!searchQuery && (
                 <button
                   onClick={() => setShowForm(true)}
                   className="text-blue-600 hover:underline font-medium mt-2 block"
                 >
-                  पहला जोड़ें
+                  {t('customer.add_new')}
                 </button>
               )}
             </div>
@@ -382,7 +384,7 @@ export default function Customers() {
                 <div className="flex justify-between items-start mb-3">
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900">{customer.name}</h3>
-                    <p className="text-xs text-slate-600">कोड: {customer.code}</p>
+                    <p className="text-xs text-slate-600">{t('customer.code')}: {customer.code}</p>
                   </div>
                   <span className="inline-block px-2 py-1 rounded text-xs font-semibold" style={{
                     backgroundColor: customer.customerType === 'milk_provider' ? '#dbeafe' : customer.customerType === 'milk_buyer' ? '#fef3c7' : '#d1fae5',
@@ -402,19 +404,19 @@ export default function Customers() {
                     className="flex-1 p-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium flex items-center justify-center gap-2 text-sm"
                   >
                     <Eye className="w-4 h-4" />
-                    विवरण
+                    {t('customer.detail_header')}
                   </Link>
                   <button
                     onClick={() => handleEdit(customer)}
                     className="flex-1 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium text-sm"
                   >
-                    ✏️ Edit
+                    ✏️ {t('common.edit')}
                   </button>
                   <button
                     onClick={() => handleDeleteClick(customer)}
                     className="flex-1 p-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium text-sm"
                   >
-                    🗑️ Delete
+                    🗑️ {t('common.delete')}
                   </button>
                 </div>
               </div>

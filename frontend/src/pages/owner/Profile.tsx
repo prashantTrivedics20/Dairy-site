@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { api } from '../../lib/api'
+import { useTranslation } from '../../hooks/useTranslation'
 import PageHeader from '../../components/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -9,6 +10,7 @@ import { useToast } from '../../components/ui/Toast'
 import { useNavigate } from 'react-router-dom'
 
 export default function OwnerProfile() {
+  const { t } = useTranslation()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -25,10 +27,10 @@ export default function OwnerProfile() {
     setLoading(true)
     try {
       await api.patch('/profile', formData)
-      showToast('success', 'प्रोफाइल अपडेट हो गया')
+      showToast('success', t('profile.updated'))
       setEditMode(false)
     } catch (error) {
-      showToast('error', 'प्रोफाइल अपडेट विफल')
+      showToast('error', t('profile.update_failed'))
     } finally {
       setLoading(false)
     }
@@ -39,15 +41,15 @@ export default function OwnerProfile() {
       await logout()
       navigate('/login')
     } catch (error) {
-      showToast('error', 'लॉगआउट विफल')
+      showToast('error', t('profile.logout_failed'))
     }
   }
 
   return (
     <div className="min-h-screen bg-slate-50">
       <PageHeader
-        title="मेरा खाता"
-        subtitle="अपनी प्रोफाइल प्रबंधित करें"
+        title={t('profile.title')}
+        subtitle={t('profile.subtitle')}
       />
 
       <div className="max-w-2xl mx-auto p-6">
@@ -69,19 +71,19 @@ export default function OwnerProfile() {
             {editMode ? (
               <form onSubmit={handleSave} className="space-y-4">
                 <Input
-                  label="नाम"
+                  label={t('profile.name')}
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
                 <Input
-                  label="ईमेल"
+                  label={t('profile.email')}
                   type="email"
                   value={formData.email}
                   disabled
                 />
                 <Input
-                  label="फोन"
+                  label={t('profile.phone')}
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -92,14 +94,14 @@ export default function OwnerProfile() {
                     disabled={loading}
                     className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                   >
-                    {loading ? 'सहेजा जा रहा है...' : 'सहेजें'}
+                    {loading ? t('common.updating') : t('common.save')}
                   </Button>
                   <Button
                     type="button"
                     onClick={() => setEditMode(false)}
                     className="bg-gray-300 hover:bg-gray-400 text-slate-900 flex-1"
                   >
-                    रद्द करें
+                    {t('common.cancel')}
                   </Button>
                 </div>
               </form>
@@ -116,14 +118,14 @@ export default function OwnerProfile() {
                 {/* Info Grid */}
                 <div className="grid grid-cols-2 gap-4 mb-6 py-4 border-t border-b border-slate-200">
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">भूमिका</p>
+                    <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">{t('profile.role')}</p>
                     <p className="text-lg font-medium text-slate-900 mt-1">
-                      {user?.role === 'dairy_owner' ? 'डेयरी मालिक' : 'कर्मचारी'}
+                      {user?.role === 'dairy_owner' ? t('profile.role_owner') : t('profile.role_staff')}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">खाता स्थिति</p>
-                    <p className="text-lg font-medium text-green-600 mt-1">सक्रिय</p>
+                    <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold">{t('profile.account_status')}</p>
+                    <p className="text-lg font-medium text-green-600 mt-1">{t('profile.status_active')}</p>
                   </div>
                 </div>
 
@@ -133,14 +135,14 @@ export default function OwnerProfile() {
                     onClick={() => setEditMode(true)}
                     className="bg-blue-600 hover:bg-blue-700 text-white flex-1"
                   >
-                    संपादित करें
+                    {t('profile.edit_btn')}
                   </Button>
                   <Button
                     onClick={handleLogout}
                     className="bg-red-600 hover:bg-red-700 text-white flex-1 flex items-center justify-center gap-2"
                   >
                     <LogOut className="w-4 h-4" />
-                    लॉगआउट करें
+                    {t('profile.logout_btn')}
                   </Button>
                 </div>
               </>
