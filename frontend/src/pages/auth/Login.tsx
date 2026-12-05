@@ -97,16 +97,12 @@ export default function Login() {
           <div className="absolute top-0 right-0 w-96 h-96 bg-green-500/20 rounded-full blur-3xl" />
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl" />
           
-          {/* Dairy SVG Background Pattern */}
-          <svg className="absolute inset-0 w-full h-full opacity-10" preserveAspectRatio="none">
-            <defs>
-              <pattern id="dairy-pattern" patternUnits="userSpaceOnUse" width="200" height="200">
-                <text x="10" y="50" fontSize="40" fill="white">🐄</text>
-                <text x="120" y="150" fontSize="40" fill="white">🥛</text>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#dairy-pattern)" />
-          </svg>
+          {/* Dairy SVG Background Pattern - VISIBLE */}
+          <div className="absolute inset-0 opacity-15 text-9xl flex items-center justify-around pointer-events-none">
+            <span>🐄</span>
+            <span>🥛</span>
+            <span>🐄</span>
+          </div>
 
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-8">

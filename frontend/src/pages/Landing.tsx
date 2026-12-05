@@ -93,47 +93,73 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* Right - Hero Image with Dairy Pattern */}
+          {/* Right - Hero Image with Professional Dairy Illustration */}
           <div className="relative">
             <div className="absolute inset-0 bg-gradient-to-r from-green-400/20 to-blue-400/20 rounded-3xl blur-3xl" />
             <div className="relative bg-gradient-to-br from-green-500 to-green-700 rounded-3xl p-8 shadow-2xl overflow-hidden">
-              {/* Dairy SVG Background */}
-              <svg className="absolute inset-0 w-full h-full opacity-20" preserveAspectRatio="none">
-                <defs>
-                  <pattern id="dairy-hero" patternUnits="userSpaceOnUse" width="100" height="100">
-                    <text x="10" y="50" fontSize="60" fill="white">🐄</text>
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#dairy-hero)" />
-              </svg>
-              
-              <div className="bg-white rounded-2xl p-8 space-y-6 relative z-10">
-                {/* Dashboard Preview */}
-                <div className="bg-gradient-to-br from-slate-100 to-slate-50 rounded-xl p-6 space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
-                      <BarChart3 className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-slate-900">{language === 'hi' ? 'डैशबोर्ड' : 'Dashboard'}</p>
-                      <p className="text-xs text-slate-600">{language === 'hi' ? 'सभी data एक नजर में' : 'All data at a glance'}</p>
-                    </div>
+              {/* Professional Dairy Illustration */}
+              <div className="relative h-80 flex flex-col items-center justify-center mb-6">
+                {/* Top Section - Dairy Elements */}
+                <div className="flex gap-8 mb-8 items-center justify-center w-full">
+                  <div className="text-center">
+                    <div className="text-6xl mb-2">🐄</div>
+                    <p className="text-white text-xs font-semibold">{language === 'hi' ? 'पशु' : 'Cattle'}</p>
                   </div>
-                  <div className="space-y-2">
-                    <div className="h-2 bg-slate-200 rounded-full" />
-                    <div className="h-2 bg-slate-200 rounded-full w-5/6" />
+                  <div className="text-center">
+                    <div className="text-6xl mb-2">🥛</div>
+                    <p className="text-white text-xs font-semibold">{language === 'hi' ? 'दूध' : 'Milk'}</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-6xl mb-2">📊</div>
+                    <p className="text-white text-xs font-semibold">{language === 'hi' ? 'डेटा' : 'Data'}</p>
+                  </div>
+                </div>
+                
+                {/* Middle Section - Arrow Flow */}
+                <div className="flex items-center justify-center gap-2 w-full mb-8">
+                  <div className="w-12 h-1 bg-white/30 rounded"></div>
+                  <span className="text-white text-xl">→</span>
+                  <div className="w-12 h-1 bg-white/30 rounded"></div>
+                </div>
+
+                {/* Bottom Section - Management */}
+                <div className="text-center">
+                  <div className="text-5xl mb-2">⚙️</div>
+                  <p className="text-white text-sm font-bold">{language === 'hi' ? 'पूर्ण प्रबंधन' : 'Full Management'}</p>
+                </div>
+              </div>
+              
+              {/* Dashboard Preview Card */}
+              <div className="bg-white rounded-2xl p-6 space-y-4">
+                {/* Stats Row */}
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="bg-green-50 rounded-lg p-3 text-center">
+                    <p className="text-lg font-bold text-green-600">100+</p>
+                    <p className="text-xs text-slate-600 mt-1">{language === 'hi' ? 'डेयरी' : 'Dairies'}</p>
+                  </div>
+                  <div className="bg-blue-50 rounded-lg p-3 text-center">
+                    <p className="text-lg font-bold text-blue-600">10K+</p>
+                    <p className="text-xs text-slate-600 mt-1">{language === 'hi' ? 'ग्राहक' : 'Customers'}</p>
+                  </div>
+                  <div className="bg-purple-50 rounded-lg p-3 text-center">
+                    <p className="text-lg font-bold text-purple-600">24/7</p>
+                    <p className="text-xs text-slate-600 mt-1">{language === 'hi' ? 'Support' : 'Support'}</p>
                   </div>
                 </div>
 
-                {/* Features Quick View */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-green-50 rounded-lg p-3 text-center">
-                    <span className="text-2xl block mb-1">🐄</span>
-                    <p className="text-xs font-semibold text-slate-900">{language === 'hi' ? 'ग्राहक' : 'Customers'}</p>
+                {/* Features List */}
+                <div className="border-t pt-4 space-y-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-green-600 font-bold">✓</span>
+                    <p className="text-slate-700 text-xs">{language === 'hi' ? 'रीयल-टाइम ट्रैकिंग' : 'Real-time Tracking'}</p>
                   </div>
-                  <div className="bg-blue-50 rounded-lg p-3 text-center">
-                    <span className="text-2xl block mb-1">🥛</span>
-                    <p className="text-xs font-semibold text-slate-900">{language === 'hi' ? 'बिक्रय' : 'Sales'}</p>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-green-600 font-bold">✓</span>
+                    <p className="text-slate-700 text-xs">{language === 'hi' ? 'आसान भुगतान' : 'Easy Payments'}</p>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-green-600 font-bold">✓</span>
+                    <p className="text-slate-700 text-xs">{language === 'hi' ? 'सुरक्षित डेटा' : 'Secure Data'}</p>
                   </div>
                 </div>
               </div>
