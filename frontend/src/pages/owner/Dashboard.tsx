@@ -92,7 +92,7 @@ export default function OwnerDashboard() {
 
         {/* Customers List with their Data */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <h2 className="text-xl md:text-2xl font-bold text-slate-900">{t('dashboard.all_customers')}</h2>
             <span className="text-sm text-slate-500">{customers.length} {t('dashboard.total_customers')}</span>
           </div>
@@ -103,58 +103,110 @@ export default function OwnerDashboard() {
               <div className="inline-block w-8 h-8 border-4 border-green-200 border-t-green-600 rounded-full animate-spin mb-2"></div>
               <p>{t('common.loading')}</p>
             </div>
+          ) : customerData.length > 0 ? (
+            <>
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50">
+                      <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.title')}</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('common.phone')}</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.total_quantity')}</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.milk_amount')}</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.items_issued')}</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('nav.payments')}</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.balance')}</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-700"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {customerData.map((customer: any) => {
+                      const ledger = customer.ledger?.summary || {}
+                      const balance = ledger.outstandingBalance || 0
+                      const balanceColor = balance > 0 ? 'text-green-600' : balance < 0 ? 'text-red-600' : 'text-slate-600'
+                      
+                      return (
+                        <tr key={customer._id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                          <td className="py-3 px-4 font-medium text-slate-900">{customer.name}</td>
+                          <td className="py-3 px-4 text-slate-600">{customer.phone || '-'}</td>
+                          <td className="py-3 px-4 font-semibold text-blue-600">{(ledger.totalMilk || 0).toFixed(1)}L</td>
+                          <td className="py-3 px-4 font-semibold text-blue-600">₹{(ledger.totalMilkAmount || 0).toFixed(0)}</td>
+                          <td className="py-3 px-4 font-semibold text-orange-600">₹{(ledger.totalItemsIssued || 0).toFixed(0)}</td>
+                          <td className="py-3 px-4 font-semibold text-green-600">₹{(ledger.totalPayments || 0).toFixed(0)}</td>
+                          <td className={`py-3 px-4 font-bold ${balanceColor}`}>₹{Math.abs(balance).toFixed(0)}</td>
+                          <td className="py-3 px-4">
+                            <Link
+                              to={`/dashboard/customers/${customer._id}`}
+                              className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-medium text-sm bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded"
+                            >
+                              {t('customer.detail_header')}
+                              <ArrowRight className="w-4 h-4" />
+                            </Link>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Card View */}
+              <div className="md:hidden grid gap-4">
+                {customerData.map((customer: any) => {
+                  const ledger = customer.ledger?.summary || {}
+                  const balance = ledger.outstandingBalance || 0
+                  const balanceColor = balance > 0 ? 'text-green-600' : balance < 0 ? 'text-red-600' : 'text-slate-600'
+                  
+                  return (
+                    <div key={customer._id} className="bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200 rounded-lg p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-bold text-slate-900">{customer.name}</h3>
+                          <p className="text-sm text-slate-600">{customer.phone || '-'}</p>
+                        </div>
+                        <span className={`text-sm font-bold ${balanceColor}`}>
+                          ₹{Math.abs(balance).toFixed(0)}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-white rounded-md p-3 border border-slate-200">
+                          <p className="text-xs text-slate-500 font-medium">{t('customer.total_quantity')}</p>
+                          <p className="text-lg font-bold text-blue-600">{(ledger.totalMilk || 0).toFixed(1)}L</p>
+                        </div>
+                        <div className="bg-white rounded-md p-3 border border-slate-200">
+                          <p className="text-xs text-slate-500 font-medium">{t('customer.milk_amount')}</p>
+                          <p className="text-lg font-bold text-blue-600">₹{(ledger.totalMilkAmount || 0).toFixed(0)}</p>
+                        </div>
+                        <div className="bg-white rounded-md p-3 border border-slate-200">
+                          <p className="text-xs text-slate-500 font-medium">{t('customer.items_issued')}</p>
+                          <p className="text-lg font-bold text-orange-600">₹{(ledger.totalItemsIssued || 0).toFixed(0)}</p>
+                        </div>
+                        <div className="bg-white rounded-md p-3 border border-slate-200">
+                          <p className="text-xs text-slate-500 font-medium">{t('nav.payments')}</p>
+                          <p className="text-lg font-bold text-green-600">₹{(ledger.totalPayments || 0).toFixed(0)}</p>
+                        </div>
+                      </div>
+
+                      <Link
+                        to={`/dashboard/customers/${customer._id}`}
+                        className="w-full inline-flex items-center justify-center gap-2 text-blue-600 hover:text-blue-700 font-semibold text-sm bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-md transition-colors"
+                      >
+                        {t('customer.detail_header')}
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50">
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.title')}</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('common.phone')}</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.total_quantity')}</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.milk_amount')}</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.items_issued')}</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('nav.payments')}</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700">{t('customer.balance')}</th>
-                    <th className="text-left py-3 px-4 font-semibold text-slate-700"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {customerData.map((customer: any) => {
-                    const ledger = customer.ledger?.summary || {}
-                    const balance = ledger.outstandingBalance || 0
-                    const balanceColor = balance > 0 ? 'text-green-600' : balance < 0 ? 'text-red-600' : 'text-slate-600'
-                    
-                    return (
-                      <tr key={customer._id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                        <td className="py-3 px-4 font-medium text-slate-900">{customer.name}</td>
-                        <td className="py-3 px-4 text-slate-600">{customer.phone || '-'}</td>
-                        <td className="py-3 px-4 font-semibold text-blue-600">{(ledger.totalMilk || 0).toFixed(1)}L</td>
-                        <td className="py-3 px-4 font-semibold text-blue-600">₹{(ledger.totalMilkAmount || 0).toFixed(0)}</td>
-                        <td className="py-3 px-4 font-semibold text-orange-600">₹{(ledger.totalItemsIssued || 0).toFixed(0)}</td>
-                        <td className="py-3 px-4 font-semibold text-green-600">₹{(ledger.totalPayments || 0).toFixed(0)}</td>
-                        <td className={`py-3 px-4 font-bold ${balanceColor}`}>₹{Math.abs(balance).toFixed(0)}</td>
-                        <td className="py-3 px-4">
-                          <Link
-                            to={`/dashboard/customers/${customer._id}`}
-                            className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-medium text-sm bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded"
-                          >
-                            {t('customer.detail_header')}
-                            <ArrowRight className="w-4 h-4" />
-                          </Link>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-              {customerData.length === 0 && (
-                <div className="text-center py-12 text-slate-500">
-                  <p className="mb-4">{t('common.no_records')}</p>
-                  <Link to="/dashboard/customers" className="text-blue-600 hover:underline font-medium">
-                    {t('customer.add_new')}
-                  </Link>
-                </div>
-              )}
+            <div className="text-center py-12 text-slate-500">
+              <p className="mb-4">{t('common.no_records')}</p>
+              <Link to="/dashboard/customers" className="text-blue-600 hover:underline font-medium">
+                {t('customer.add_new')}
+              </Link>
             </div>
           )}
         </div>

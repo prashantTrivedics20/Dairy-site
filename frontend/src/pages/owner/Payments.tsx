@@ -4,7 +4,7 @@ import { useTranslation } from '../../hooks/useTranslation'
 import PageHeader from '../../components/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
-import { CreditCard, TrendingUp, AlertCircle, Plus, Trash2 } from 'lucide-react'
+import { CreditCard, TrendingUp, AlertCircle, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useToast } from '../../components/ui/Toast'
 
@@ -91,53 +91,53 @@ export default function Payments() {
     : payments
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-100">
       <PageHeader
         title={t('payment.title')}
         subtitle={t('payment.subtitle')}
       />
 
-      <div className="max-w-6xl mx-auto p-6">
+      <div className="max-w-6xl mx-auto px-4 py-6 md:px-6 md:py-8">
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
+          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg shadow-sm border border-red-200 p-4 md:p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">{t('payment.total_due')}</p>
-                <p className="text-3xl font-bold text-red-600 mt-2">₹{(summary?.totalDue || 0).toFixed(2)}</p>
+                <p className="text-sm font-medium text-slate-600">{t('payment.total_due')}</p>
+                <p className="text-2xl md:text-3xl font-bold text-red-600 mt-2">₹{(summary?.totalDue || 0).toFixed(2)}</p>
               </div>
-              <AlertCircle className="w-8 h-8 text-red-500" />
+              <AlertCircle className="w-10 h-10 md:w-12 md:h-12 text-red-500 opacity-20" />
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-4 md:p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">{t('payment.total_collected')}</p>
-                <p className="text-3xl font-bold text-green-600 mt-2">₹{(summary?.totalCollected || 0).toFixed(2)}</p>
+                <p className="text-sm font-medium text-slate-600">{t('payment.total_collected')}</p>
+                <p className="text-2xl md:text-3xl font-bold text-green-600 mt-2">₹{(summary?.totalCollected || 0).toFixed(2)}</p>
               </div>
-              <TrendingUp className="w-8 h-8 text-green-500" />
+              <TrendingUp className="w-10 h-10 md:w-12 md:h-12 text-green-500 opacity-20" />
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-4 md:p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">{t('payment.monthly_earning')}</p>
-                <p className="text-3xl font-bold text-blue-600 mt-2">₹{(summary?.monthlyEarnings || 0).toFixed(2)}</p>
+                <p className="text-sm font-medium text-slate-600">{t('payment.monthly_earning')}</p>
+                <p className="text-2xl md:text-3xl font-bold text-blue-600 mt-2">₹{(summary?.monthlyEarnings || 0).toFixed(2)}</p>
               </div>
-              <CreditCard className="w-8 h-8 text-blue-500" />
+              <CreditCard className="w-10 h-10 md:w-12 md:h-12 text-blue-500 opacity-20" />
             </div>
           </div>
         </div>
 
         {/* Controls */}
-        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 mb-6 flex gap-4 justify-between items-end flex-wrap">
-          <div className="flex gap-4">
+        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 md:p-5 mb-6 space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
             <select
               value={filterCustomer}
               onChange={(e) => setFilterCustomer(e.target.value)}
-              className="input max-w-xs"
+              className="input flex-1"
             >
               <option value="">{t('payment.filter_customer')}</option>
               {customers.map((c: any) => (
@@ -149,11 +149,12 @@ export default function Payments() {
               type="month"
               value={filterMonth}
               onChange={(e) => setFilterMonth(e.target.value)}
+              className="flex-1"
             />
           </div>
           <Button
             onClick={() => setShowPaymentForm(true)}
-            className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-2"
+            className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto flex items-center justify-center gap-2"
           >
             <Plus className="w-5 h-5" />
             {t('payment.add_payment')}
@@ -162,8 +163,8 @@ export default function Payments() {
 
         {/* Payment Form */}
         {showPaymentForm && (
-          <div className="bg-white rounded-lg shadow-md border border-slate-200 p-6 mb-6">
-            <h3 className="text-lg font-semibold mb-4">{t('payment.record')}</h3>
+          <div className="bg-white rounded-lg shadow-md border border-slate-200 p-4 md:p-6 mb-6">
+            <h3 className="text-base md:text-lg font-semibold mb-4">{t('payment.record')}</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -175,13 +176,13 @@ export default function Payments() {
               }}
               className="space-y-4"
             >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="form-group">
                   <label className="form-label">{t('customer.detail_header')}</label>
                   <select
                     value={paymentForm.customerId}
                     onChange={(e) => setPaymentForm({ ...paymentForm, customerId: e.target.value })}
-                    className="input"
+                    className="input w-full"
                     required
                   >
                     <option value="">{t('delivery.customer_ph')}</option>
@@ -201,13 +202,13 @@ export default function Payments() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="form-group">
                   <label className="form-label">{t('payment.method')}</label>
                   <select
                     value={paymentForm.method}
                     onChange={(e) => setPaymentForm({ ...paymentForm, method: e.target.value as any })}
-                    className="input"
+                    className="input w-full"
                   >
                     <option value="cash">{t('payment.cash')}</option>
                     <option value="upi">{t('payment.upi')}</option>
@@ -231,7 +232,7 @@ export default function Payments() {
                 onChange={(e) => setPaymentForm({ ...paymentForm, notes: e.target.value })}
               />
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <Button
                   type="submit"
                   disabled={createPaymentMutation.isPending}
@@ -251,54 +252,54 @@ export default function Payments() {
           </div>
         )}
 
-        {/* Payment History Table */}
-        <div className="bg-white rounded-lg shadow-md border border-slate-200 overflow-hidden">
+        {/* Payment History Table - Desktop */}
+        <div className="hidden md:block bg-white rounded-lg shadow-md border border-slate-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.customer')}</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.amount')}</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.method')}</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.ref')}</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.date')}</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.action')}</th>
+                  <th className="px-4 md:px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.customer')}</th>
+                  <th className="px-4 md:px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.amount')}</th>
+                  <th className="px-4 md:px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.method')}</th>
+                  <th className="px-4 md:px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.ref')}</th>
+                  <th className="px-4 md:px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.date')}</th>
+                  <th className="px-4 md:px-6 py-3 text-left text-sm font-semibold text-slate-700">{t('payment.table.action')}</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-slate-500">
+                    <td colSpan={6} className="px-4 md:px-6 py-8 text-center text-slate-500">
                       {t('common.loading')}
                     </td>
                   </tr>
                 ) : filteredPayments.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-slate-500">
+                    <td colSpan={6} className="px-4 md:px-6 py-8 text-center text-slate-500">
                       {t('payment.no_records')}
                     </td>
                   </tr>
                 ) : (
                   filteredPayments.map((payment: any) => (
                     <tr key={payment._id} className="border-b border-slate-100 hover:bg-slate-50">
-                      <td className="px-6 py-4 font-medium text-slate-900">
+                      <td className="px-4 md:px-6 py-4 font-medium text-slate-900">
                         {payment.customerId?.name} ({payment.customerId?.code})
                       </td>
-                      <td className="px-6 py-4 font-semibold text-slate-900">₹{(payment.amount / 100).toFixed(2)}</td>
-                      <td className="px-6 py-4 text-slate-600">
+                      <td className="px-4 md:px-6 py-4 font-semibold text-slate-900">₹{(payment.amount / 100).toFixed(2)}</td>
+                      <td className="px-4 md:px-6 py-4 text-slate-600 text-sm">
                         {payment.method === 'cash' ? t('payment.cash') : payment.method === 'upi' ? t('payment.upi') : payment.method === 'bank' ? t('payment.bank_transfer') : t('payment.other')}
                       </td>
-                      <td className="px-6 py-4 text-sm text-slate-600">{payment.reference || '-'}</td>
-                      <td className="px-6 py-4 text-sm text-slate-600">
+                      <td className="px-4 md:px-6 py-4 text-sm text-slate-600">{payment.reference || '-'}</td>
+                      <td className="px-4 md:px-6 py-4 text-sm text-slate-600">
                         {new Date(payment.date).toLocaleDateString('hi-IN')}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 md:px-6 py-4">
                         <button
                           onClick={() => deletePaymentMutation.mutate(payment._id)}
                           disabled={deletePaymentMutation.isPending}
-                          className="text-red-600 hover:text-red-700"
+                          className="text-red-600 hover:text-red-700 font-semibold"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          🗑️
                         </button>
                       </td>
                     </tr>
@@ -307,6 +308,53 @@ export default function Payments() {
               </tbody>
             </table>
           </div>
+        </div>
+
+        {/* Payment History Cards - Mobile */}
+        <div className="md:hidden grid gap-4">
+          {isLoading ? (
+            <div className="text-center py-8 text-slate-500">{t('common.loading')}</div>
+          ) : filteredPayments.length === 0 ? (
+            <div className="text-center py-8 text-slate-500">{t('payment.no_records')}</div>
+          ) : (
+            filteredPayments.map((payment: any) => (
+              <div key={payment._id} className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+                <div className="flex justify-between items-start mb-3 pb-3 border-b border-slate-200">
+                  <div>
+                    <p className="font-semibold text-slate-900">{payment.customerId?.name}</p>
+                    <p className="text-xs text-slate-600 mt-1">Code: {payment.customerId?.code}</p>
+                  </div>
+                  <button
+                    onClick={() => deletePaymentMutation.mutate(payment._id)}
+                    disabled={deletePaymentMutation.isPending}
+                    className="text-red-600 hover:text-red-700 font-semibold text-lg"
+                  >
+                    🗑️
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="bg-slate-50 p-2 rounded">
+                    <p className="text-slate-600 font-medium">Amount</p>
+                    <p className="font-bold text-slate-900">₹{(payment.amount / 100).toFixed(2)}</p>
+                  </div>
+                  <div className="bg-slate-50 p-2 rounded">
+                    <p className="text-slate-600 font-medium">Method</p>
+                    <p className="font-bold text-slate-900">{payment.method === 'cash' ? t('payment.cash') : payment.method === 'upi' ? t('payment.upi') : payment.method === 'bank' ? t('payment.bank_transfer') : t('payment.other')}</p>
+                  </div>
+                  {payment.reference && (
+                    <div className="col-span-2 bg-slate-50 p-2 rounded">
+                      <p className="text-slate-600 font-medium">Ref</p>
+                      <p className="font-bold text-slate-900">{payment.reference}</p>
+                    </div>
+                  )}
+                  <div className="col-span-2 bg-slate-50 p-2 rounded">
+                    <p className="text-slate-600 font-medium">Date</p>
+                    <p className="font-bold text-slate-900">{new Date(payment.date).toLocaleDateString('hi-IN')}</p>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

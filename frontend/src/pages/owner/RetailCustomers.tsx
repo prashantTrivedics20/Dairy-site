@@ -116,23 +116,23 @@ export default function RetailCustomers() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-100">
       <PageHeader
         title={t('retail.title')}
         subtitle={t('retail.subtitle')}
       />
 
-      <div className="max-w-6xl mx-auto p-6">
+      <div className="max-w-6xl mx-auto px-4 py-6 md:px-6 md:py-8">
         {/* Header */}
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-slate-900">{t('retail.list')}</h2>
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900">{t('retail.list')}</h2>
           <Button
             onClick={() => {
               setShowForm(true)
               setEditId(null)
               setFormData({ name: '', phone: '', village: '', address: '', openingBalance: '', ratePerLiter: '' })
             }}
-            className="bg-green-600 hover:bg-green-700 text-white"
+            className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto"
           >
             <Plus className="w-5 h-5" />
             {t('retail.add')}
@@ -152,12 +152,12 @@ export default function RetailCustomers() {
 
         {/* Add/Edit Form */}
         {showForm && (
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
-            <h3 className="text-lg font-semibold mb-4">
+          <div className="bg-white rounded-lg shadow-md p-4 md:p-6 mb-6 border border-slate-200">
+            <h3 className="text-base md:text-lg font-semibold mb-4">
               {editId ? t('retail.edit_form') : t('retail.add_form')}
             </h3>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label={`${t('common.name')} *`}
                   type="text"
@@ -215,7 +215,7 @@ export default function RetailCustomers() {
                 />
               </div>
 
-              <div className="flex gap-2 border-t pt-4">
+              <div className="flex flex-col sm:flex-row gap-2 border-t pt-4">
                 <Button
                   type="submit"
                   disabled={mutation.isPending}
@@ -240,7 +240,7 @@ export default function RetailCustomers() {
         )}
 
         {/* Customers Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           {isLoading ? (
             <div className="col-span-full text-center py-12 text-slate-500">{t('common.loading')}</div>
           ) : filteredCustomers.length === 0 ? (
@@ -249,14 +249,14 @@ export default function RetailCustomers() {
             filteredCustomers.map((customer: any) => (
               <div
                 key={customer._id}
-                className="bg-white rounded-lg shadow-md border border-slate-200 p-4 hover:shadow-lg transition-shadow"
+                className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 hover:shadow-md hover:border-green-300 transition-all group"
               >
                 <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-900">{customer.name}</h3>
+                  <div className="flex-1">
+                    <h3 className="text-base md:text-lg font-semibold text-slate-900">{customer.name}</h3>
                     {customer.phone && <p className="text-sm text-slate-600">📞 {customer.phone}</p>}
                   </div>
-                  <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
+                  <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded flex-shrink-0">
                     {t('retail.title')}
                   </span>
                 </div>
@@ -266,31 +266,35 @@ export default function RetailCustomers() {
                 )}
 
                 {/* Info Cards */}
-                <div className="space-y-2 mb-4 text-sm bg-slate-50 p-3 rounded">
-                  <div className="flex justify-between">
-                    <span className="text-slate-600">{t('retail.opening_balance')}:</span>
-                    <span className="font-semibold">₹{(customer.openingBalance).toFixed(0)}</span>
+                <div className="grid grid-cols-2 gap-2 mb-4 text-sm bg-slate-50 p-3 rounded-lg">
+                  <div>
+                    <p className="text-slate-600 font-medium">{t('retail.opening_balance')}</p>
+                    <p className="font-bold text-slate-900">₹{(customer.openingBalance).toFixed(0)}</p>
+                  </div>
+                  <div>
+                    <p className="text-slate-600 font-medium">{t('retail.default_rate')}</p>
+                    <p className="font-bold text-slate-900">₹{customer.ratePerLiter || '-'}</p>
                   </div>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <button
                     onClick={() => navigate(`/dashboard/retail-customers/${customer._id}`)}
-                    className="flex-1 p-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium flex items-center justify-center gap-2"
+                    className="flex-1 p-2 bg-green-600 hover:bg-green-700 text-white rounded font-semibold flex items-center justify-center gap-2 text-sm transition-colors"
                   >
                     <Eye className="w-4 h-4" />
                     {t('common.details')}
                   </button>
                   <button
                     onClick={() => handleEdit(customer)}
-                    className="flex-1 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
+                    className="flex-1 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold text-sm transition-colors"
                   >
                     ✏️ {t('common.edit')}
                   </button>
                   <button
                     onClick={() => handleDeleteClick(customer)}
-                    className="flex-1 p-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium"
+                    className="flex-1 p-2 bg-red-600 hover:bg-red-700 text-white rounded font-semibold text-sm transition-colors"
                   >
                     🗑️ {t('common.delete')}
                   </button>

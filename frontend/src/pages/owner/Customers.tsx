@@ -186,7 +186,7 @@ export default function Customers() {
 
         {/* Add/Edit Form */}
         {showForm && (
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6 border border-slate-200">
+          <div className="bg-white rounded-lg shadow-md p-4 md:p-6 mb-6 border border-slate-200">
             <h3 className="text-lg font-semibold mb-4">
               {editId ? t('customer.edit_form') : t('customer.add_form')}
             </h3>
@@ -194,7 +194,7 @@ export default function Customers() {
               {/* Customer Type Selection */}
               <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
                 <label className="block text-sm font-semibold text-slate-900 mb-3">{t('customer.type')} *</label>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <label className="flex items-center p-3 border-2 rounded-lg cursor-pointer transition-colors" style={{borderColor: formData.customerType === 'milk_provider' ? '#16a34a' : '#e2e8f0'}}>
                     <input
                       type="radio"
@@ -360,7 +360,7 @@ export default function Customers() {
         )}
 
         {/* Grid View - Better for showing all details */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           {isLoading ? (
             <div className="col-span-full text-center py-12 text-slate-500">{t('common.loading')}</div>
           ) : filteredCustomers.length === 0 ? (
@@ -379,14 +379,14 @@ export default function Customers() {
             filteredCustomers.map((customer: any) => (
               <div
                 key={customer._id}
-                className="bg-white rounded-lg shadow-md border border-slate-200 p-4 hover:shadow-lg transition-shadow"
+                className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 hover:shadow-md hover:border-green-300 transition-all group"
               >
                 <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-900">{customer.name}</h3>
+                  <div className="flex-1">
+                    <h3 className="text-base md:text-lg font-semibold text-slate-900">{customer.name}</h3>
                     <p className="text-xs text-slate-600">{t('customer.code')}: {customer.code}</p>
                   </div>
-                  <span className="inline-block px-2 py-1 rounded text-xs font-semibold" style={{
+                  <span className="inline-block px-2 py-1 rounded text-xs font-semibold flex-shrink-0" style={{
                     backgroundColor: customer.customerType === 'milk_provider' ? '#dbeafe' : customer.customerType === 'milk_buyer' ? '#fef3c7' : '#d1fae5',
                     color: customer.customerType === 'milk_provider' ? '#0369a1' : customer.customerType === 'milk_buyer' ? '#a16207' : '#065f46'
                   }}>
@@ -398,23 +398,23 @@ export default function Customers() {
                 {customer.village && <p className="text-sm text-slate-600 mb-3">📍 {customer.village}</p>}
 
                 {/* Action Buttons */}
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2 mt-4">
                   <Link
                     to={`/dashboard/customers/${customer._id}`}
-                    className="flex-1 p-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium flex items-center justify-center gap-2 text-sm"
+                    className="flex-1 p-2 bg-green-600 hover:bg-green-700 text-white rounded font-semibold flex items-center justify-center gap-2 text-sm transition-colors"
                   >
                     <Eye className="w-4 h-4" />
                     {t('customer.detail_header')}
                   </Link>
                   <button
                     onClick={() => handleEdit(customer)}
-                    className="flex-1 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium text-sm"
+                    className="flex-1 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold text-sm transition-colors"
                   >
                     ✏️ {t('common.edit')}
                   </button>
                   <button
                     onClick={() => handleDeleteClick(customer)}
-                    className="flex-1 p-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium text-sm"
+                    className="flex-1 p-2 bg-red-600 hover:bg-red-700 text-white rounded font-semibold text-sm transition-colors"
                   >
                     🗑️ {t('common.delete')}
                   </button>

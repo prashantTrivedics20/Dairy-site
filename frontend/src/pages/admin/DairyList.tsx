@@ -129,7 +129,7 @@ export default function DairyList() {
       </div>
 
       {/* Filters */}
-      <div className="mb-6 flex flex-col md:flex-row gap-4">
+      <div className="mb-6 flex flex-col sm:flex-row gap-3 md:gap-4">
         <div className="flex-1">
           <Input
             placeholder={t('admin.dairies.search', lang)}
@@ -146,7 +146,7 @@ export default function DairyList() {
             setStatusFilter(e.target.value)
             setPage(1)
           }}
-          className="input w-full md:w-48"
+          className="input w-full sm:w-48"
         >
           <option value="">{t('common.all', lang)}</option>
           <option value="trial">{t('status.trial', lang)}</option>
@@ -173,26 +173,38 @@ export default function DairyList() {
       </div>
 
       {/* Cards - Mobile */}
-      <div className="md:hidden space-y-4">
+      <div className="md:hidden grid gap-4">
         {dairies.length > 0 ? (
           dairies.map((dairy) => (
             <div
               key={dairy._id}
               onClick={() => navigate(`/admin/dairies/${dairy._id}`)}
-              className="bg-white rounded-lg shadow p-4 cursor-pointer hover:shadow-md transition"
+              className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 cursor-pointer hover:shadow-md hover:border-blue-300 transition-all"
             >
-              <div className="flex items-start justify-between mb-2">
-                <div>
-                  <div className="font-semibold text-gray-900">{dairy.name}</div>
-                  <div className="text-sm text-gray-500">{dairy.village || '-'}</div>
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex-1">
+                  <div className="font-semibold text-gray-900 text-sm md:text-base">{dairy.name}</div>
+                  <div className="text-xs text-gray-500">{dairy.village || '-'}</div>
                 </div>
                 <Badge status={dairy.status}>{dairy.status}</Badge>
               </div>
-              <div className="text-sm space-y-1 text-gray-600">
-                <div>Owner: {dairy.owner?.name || '-'}</div>
-                <div>Phone: {dairy.phone || '-'}</div>
-                <div>Customers: {dairy.customerCount || 0}</div>
-                <div>Expiry: {formatDate(dairy.planExpiryDate)}</div>
+              <div className="grid grid-cols-2 gap-2 text-xs md:text-sm text-gray-600">
+                <div className="bg-gray-50 p-2 rounded">
+                  <div className="text-gray-500 font-medium">Owner</div>
+                  <div className="font-semibold text-gray-900">{dairy.owner?.name || '-'}</div>
+                </div>
+                <div className="bg-gray-50 p-2 rounded">
+                  <div className="text-gray-500 font-medium">Phone</div>
+                  <div className="font-semibold text-gray-900">{dairy.phone || '-'}</div>
+                </div>
+                <div className="bg-blue-50 p-2 rounded">
+                  <div className="text-blue-600 font-medium">Customers</div>
+                  <div className="font-bold text-blue-900">{dairy.customerCount || 0}</div>
+                </div>
+                <div className="bg-orange-50 p-2 rounded">
+                  <div className="text-orange-600 font-medium">Expiry</div>
+                  <div className="font-semibold text-gray-900 text-xs">{formatDate(dairy.planExpiryDate)}</div>
+                </div>
               </div>
             </div>
           ))
