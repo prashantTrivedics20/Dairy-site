@@ -1,0 +1,219 @@
+<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#87CEEB;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#E0F6FF;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grassGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#90EE90;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#228B22;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="800" height="400" fill="url(#skyGradient)"/>
+
+  <!-- Sun -->
+  <circle cx="700" cy="80" r="50" fill="#FFD700" opacity="0.8"/>
+  <circle cx="700" cy="80" r="55" fill="#FFD700" opacity="0.3"/>
+
+  <!-- Clouds -->
+  <g opacity="0.7">
+    <ellipse cx="150" cy="80" rx="40" ry="25" fill="white"/>
+    <ellipse cx="180" cy="85" rx="35" ry="20" fill="white"/>
+    <ellipse cx="120" cy="85" rx="30" ry="18" fill="white"/>
+  </g>
+
+  <!-- Ground -->
+  <rect y="400" width="800" height="200" fill="url(#grassGradient)"/>
+
+  <!-- Barn in background -->
+  <g opacity="0.6">
+    <rect x="600" y="280" width="150" height="140" fill="#8B4513"/>
+    <polygon points="600,280 675,180 750,280" fill="#A0522D"/>
+    <rect x="630" y="310" width="30" height="35" fill="#FFD700"/>
+    <rect x="710" y="310" width="30" height="35" fill="#FFD700"/>
+  </g>
+
+  <!-- Grass patches -->
+  <ellipse cx="100" cy="420" rx="80" ry="30" fill="#1a7a1a" opacity="0.3"/>
+  <ellipse cx="400" cy="430" rx="120" ry="40" fill="#1a7a1a" opacity="0.2"/>
+  <ellipse cx="700" cy="435" rx="100" ry="35" fill="#1a7a1a" opacity="0.25"/>
+
+  <!-- Main Cow (Left) - Brown and White -->
+  <g filter="url(#shadow)">
+    <!-- Body -->
+    <ellipse cx="180" cy="380" rx="70" ry="50" fill="#8B6F47"/>
+    
+    <!-- Head -->
+    <circle cx="140" cy="340" r="35" fill="#8B6F47"/>
+    
+    <!-- Ears -->
+    <ellipse cx="125" cy="310" rx="12" ry="20" fill="#8B6F47" transform="rotate(-30 125 310)"/>
+    <ellipse cx="155" cy="310" rx="12" ry="20" fill="#8B6F47" transform="rotate(30 155 310)"/>
+    <ellipse cx="127" cy="312" rx="6" ry="12" fill="#D2691E" transform="rotate(-30 127 312)"/>
+    <ellipse cx="153" cy="312" rx="6" ry="12" fill="#D2691E" transform="rotate(30 153 312)"/>
+    
+    <!-- Eyes -->
+    <circle cx="130" cy="335" r="4" fill="black"/>
+    <circle cx="150" cy="335" r="4" fill="black"/>
+    <circle cx="131" cy="333" r="1.5" fill="white"/>
+    <circle cx="151" cy="333" r="1.5" fill="white"/>
+    
+    <!-- Snout -->
+    <ellipse cx="140" cy="350" rx="8" ry="6" fill="#6B5637"/>
+    
+    <!-- Nostrils -->
+    <circle cx="136" cy="350" r="2" fill="black"/>
+    <circle cx="144" cy="350" r="2" fill="black"/>
+    
+    <!-- Horns -->
+    <path d="M 125 310 Q 110 290 100 280" stroke="#D2691E" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M 155 310 Q 170 290 180 280" stroke="#D2691E" stroke-width="4" fill="none" stroke-linecap="round"/>
+    
+    <!-- White patches -->
+    <ellipse cx="160" cy="375" rx="30" ry="25" fill="white" opacity="0.9"/>
+    <ellipse cx="145" cy="395" rx="20" ry="15" fill="white" opacity="0.9"/>
+    
+    <!-- Legs -->
+    <rect x="150" y="420" width="12" height="60" fill="#6B5637" rx="6"/>
+    <rect x="175" y="420" width="12" height="60" fill="#6B5637" rx="6"/>
+    <rect x="200" y="420" width="12" height="60" fill="#6B5637" rx="6"/>
+    <rect x="225" y="420" width="12" height="60" fill="#6B5637" rx="6"/>
+    
+    <!-- Hooves -->
+    <ellipse cx="156" cy="480" rx="8" ry="6" fill="#3d3d3d"/>
+    <ellipse cx="181" cy="480" rx="8" ry="6" fill="#3d3d3d"/>
+    <ellipse cx="206" cy="480" rx="8" ry="6" fill="#3d3d3d"/>
+    <ellipse cx="231" cy="480" rx="8" ry="6" fill="#3d3d3d"/>
+    
+    <!-- Tail -->
+    <path d="M 240 390 Q 280 380 300 400" stroke="#6B5637" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M 300 400 L 310 420" stroke="#8B7355" stroke-width="6" fill="none" stroke-linecap="round"/>
+    
+    <!-- Udder -->
+    <ellipse cx="200" cy="420" rx="18" ry="12" fill="#D2691E" opacity="0.6"/>
+    <circle cx="190" cy="428" r="4" fill="#A0522D"/>
+    <circle cx="200" cy="430" r="4" fill="#A0522D"/>
+    <circle cx="210" cy="428" r="4" fill="#A0522D"/>
+    <circle cx="220" cy="427" r="4" fill="#A0522D"/>
+  </g>
+
+  <!-- Middle Cow (Center-Right) - Black and White Holstein -->
+  <g filter="url(#shadow)" transform="translate(350, 20)">
+    <!-- Body -->
+    <ellipse cx="180" cy="380" rx="68" ry="48" fill="white"/>
+    <ellipse cx="150" cy="385" rx="40" ry="45" fill="black"/>
+    <ellipse cx="210" cy="385" rx="35" ry="42" fill="black"/>
+    
+    <!-- Head -->
+    <circle cx="140" cy="340" r="33" fill="white"/>
+    <circle cx="130" cy="340" r="20" fill="black"/>
+    
+    <!-- Ears -->
+    <ellipse cx="125" cy="310" rx="11" ry="18" fill="white" transform="rotate(-35 125 310)"/>
+    <ellipse cx="155" cy="310" rx="11" ry="18" fill="black" transform="rotate(35 155 310)"/>
+    <ellipse cx="127" cy="312" rx="5" ry="10" fill="#FFB6C1" transform="rotate(-35 127 312)"/>
+    <ellipse cx="153" cy="312" rx="5" ry="10" fill="#FFB6C1" transform="rotate(35 153 312)"/>
+    
+    <!-- Eyes -->
+    <circle cx="128" cy="335" r="4" fill="black"/>
+    <circle cx="148" cy="335" r="4" fill="black"/>
+    <circle cx="129" cy="333" r="1.5" fill="white"/>
+    <circle cx="149" cy="333" r="1.5" fill="white"/>
+    
+    <!-- Snout -->
+    <ellipse cx="140" cy="350" rx="7" ry="5" fill="#FFB6C1"/>
+    
+    <!-- Horns -->
+    <path d="M 125 310 Q 105 285 95 270" stroke="#808080" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M 155 310 Q 175 285 185 270" stroke="#808080" stroke-width="3" fill="none" stroke-linecap="round"/>
+    
+    <!-- Legs -->
+    <rect x="150" y="420" width="11" height="58" fill="black" rx="5.5"/>
+    <rect x="175" y="420" width="11" height="58" fill="white" rx="5.5"/>
+    <rect x="200" y="420" width="11" height="58" fill="black" rx="5.5"/>
+    <rect x="225" y="420" width="11" height="58" fill="white" rx="5.5"/>
+    
+    <!-- Hooves -->
+    <ellipse cx="155.5" cy="478" rx="7" ry="5" fill="#3d3d3d"/>
+    <ellipse cx="180.5" cy="478" rx="7" ry="5" fill="#3d3d3d"/>
+    <ellipse cx="205.5" cy="478" rx="7" ry="5" fill="#3d3d3d"/>
+    <ellipse cx="230.5" cy="478" rx="7" ry="5" fill="#3d3d3d"/>
+    
+    <!-- Tail -->
+    <path d="M 238 388 Q 280 375 310 390" stroke="black" stroke-width="7" fill="none" stroke-linecap="round"/>
+    
+    <!-- Udder -->
+    <ellipse cx="200" cy="420" rx="16" ry="10" fill="#FFB6C1" opacity="0.7"/>
+    <circle cx="192" cy="427" r="3" fill="#FF69B4"/>
+    <circle cx="200" cy="428" r="3" fill="#FF69B4"/>
+    <circle cx="208" cy="427" r="3" fill="#FF69B4"/>
+    <circle cx="216" cy="426" r="3" fill="#FF69B4"/>
+  </g>
+
+  <!-- Right Cow (Smaller, in background) - Buff colored -->
+  <g filter="url(#shadow)" opacity="0.85" transform="translate(500, 60)">
+    <!-- Body -->
+    <ellipse cx="150" cy="360" rx="55" ry="40" fill="#D4A574"/>
+    
+    <!-- Head -->
+    <circle cx="115" cy="330" r="28" fill="#D4A574"/>
+    
+    <!-- Ears -->
+    <ellipse cx="102" cy="305" rx="9" ry="16" fill="#D4A574" transform="rotate(-30 102 305)"/>
+    <ellipse cx="128" cy="305" rx="9" ry="16" fill="#D4A574" transform="rotate(30 128 305)"/>
+    
+    <!-- Eyes -->
+    <circle cx="108" cy="325" r="3" fill="black"/>
+    <circle cx="122" cy="325" r="3" fill="black"/>
+    
+    <!-- Horns -->
+    <path d="M 102 305 Q 85 280 75 265" stroke="#A0826D" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M 128 305 Q 145 280 155 265" stroke="#A0826D" stroke-width="3" fill="none" stroke-linecap="round"/>
+    
+    <!-- Legs -->
+    <rect x="125" y="395" width="9" height="50" fill="#8B6F47" rx="4.5"/>
+    <rect x="145" y="395" width="9" height="50" fill="#8B6F47" rx="4.5"/>
+    <rect x="165" y="395" width="9" height="50" fill="#8B6F47" rx="4.5"/>
+    <rect x="185" y="395" width="9" height="50" fill="#8B6F47" rx="4.5"/>
+    
+    <!-- Tail -->
+    <path d="M 200 358 Q 230 350 250 365" stroke="#8B6F47" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Milk bottles and dairy elements -->
+  <g>
+    <!-- Left milk bottle -->
+    <rect x="30" y="420" width="25" height="50" rx="3" fill="white" stroke="#E0E0E0" stroke-width="2"/>
+    <rect x="32" y="410" width="21" height="12" fill="#87CEEB" stroke="#87CEEB" stroke-width="1" rx="2"/>
+    <circle cx="42.5" cy="405" r="5" fill="#D3D3D3"/>
+    
+    <!-- Right milk bottle -->
+    <rect x="745" y="420" width="25" height="50" rx="3" fill="white" stroke="#E0E0E0" stroke-width="2"/>
+    <rect x="747" y="410" width="21" height="12" fill="#FFE4B5" stroke="#FFE4B5" stroke-width="1" rx="2"/>
+    <circle cx="757.5" cy="405" r="5" fill="#D3D3D3"/>
+  </g>
+
+  <!-- Decorative elements -->
+  <g opacity="0.6">
+    <!-- Left flower -->
+    <circle cx="60" cy="445" r="3" fill="#FFB6C1"/>
+    <circle cx="50" cy="440" r="3" fill="#FFB6C1"/>
+    <circle cx="50" cy="450" r="3" fill="#FFB6C1"/>
+    <circle cx="70" cy="440" r="3" fill="#FFB6C1"/>
+    <circle cx="70" cy="450" r="3" fill="#FFB6C1"/>
+    <circle cx="60" cy="445" r="2" fill="#FFD700"/>
+    
+    <!-- Right flower -->
+    <circle cx="740" cy="450" r="3" fill="#87CEEB"/>
+    <circle cx="730" cy="445" r="3" fill="#87CEEB"/>
+    <circle cx="730" cy="455" r="3" fill="#87CEEB"/>
+    <circle cx="750" cy="445" r="3" fill="#87CEEB"/>
+    <circle cx="750" cy="455" r="3" fill="#87CEEB"/>
+    <circle cx="740" cy="450" r="2" fill="#FFD700"/>
+  </g>
+</svg>

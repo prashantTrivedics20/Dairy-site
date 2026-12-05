@@ -27,7 +27,7 @@ const orbs = {
 
 export default function PageHeader({ eyebrow, title, subtitle, action, gradient = 'green', children }: Props) {
   return (
-    <div className={`bg-gradient-to-r ${gradients[gradient]} px-4 md:px-6 py-8 md:py-12 relative overflow-hidden`}>
+    <div className={`bg-gradient-to-r ${gradients[gradient]} px-3 sm:px-4 md:px-6 py-6 sm:py-8 md:py-12 relative overflow-hidden`}>
       {/* Orbs */}
       <div className={`absolute -top-20 -right-20 w-64 h-64 ${orbs[gradient]} rounded-full blur-3xl pointer-events-none`} />
       <div className={`absolute -bottom-10 -left-10 w-40 h-40 ${orbs[gradient]} rounded-full blur-2xl pointer-events-none`} />
@@ -37,9 +37,9 @@ export default function PageHeader({ eyebrow, title, subtitle, action, gradient 
           <p className="text-white/80 text-xs font-bold uppercase tracking-widest mb-2">{eyebrow}</p>
         )}
         <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight leading-tight">{title}</h1>
-            {subtitle && <p className="text-white/80 text-sm md:text-base mt-2">{subtitle}</p>}
+          <div className="flex-1 min-w-0">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight leading-tight break-words">{title}</h1>
+            {subtitle && <p className="text-white/80 text-xs sm:text-sm md:text-base mt-2">{subtitle}</p>}
           </div>
           {action && <div className="flex-shrink-0">{action}</div>}
         </div>

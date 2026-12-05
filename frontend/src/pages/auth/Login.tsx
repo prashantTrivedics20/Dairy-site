@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { getCurrentLang, setLang, type Lang } from '../../lib/i18n'
 import { getErrorMessage } from '../../lib/api'
-import { Milk, TrendingUp, Users, Shield, ArrowRight } from 'lucide-react'
+import { Milk, ArrowRight, Mail, Lock, LogIn } from 'lucide-react'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -37,159 +37,90 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-green-50 to-blue-50">
-      {/* Top Navigation Bar */}
-      <nav className="sticky top-0 bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200 z-50">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center justify-between">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <div className="p-2 bg-gradient-to-r from-green-600 to-emerald-700 rounded-lg">
-              <Milk className="w-5 h-5 md:w-6 md:h-6 text-white" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-green-900 to-slate-900 flex flex-col overflow-hidden relative">
+      {/* Animated Background Orbs */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-green-500/30 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+      </div>
+
+      {/* Noise Texture Overlay */}
+      <div className="fixed inset-0 opacity-5 pointer-events-none" style={{
+        backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%270 0 400 400%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cfilter id=%27noiseFilter%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%274%27 seed=%271%27/%3E%3C/filter%3E%3Crect width=%27400%27 height=%27400%27 fill=%27%23fff%27 filter=%27url(%23noiseFilter)%27/%3E%3C/svg%3E")'
+      }} />
+
+      {/* Top Nav */}
+      <nav className="relative z-20 backdrop-blur-xl bg-slate-900/40 border-b border-slate-700/30">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="p-2.5 bg-gradient-to-br from-green-400 to-emerald-600 rounded-xl group-hover:shadow-lg group-hover:shadow-green-500/50 transition-all">
+              <Milk className="w-6 h-6 text-white" />
             </div>
             <div className="hidden sm:block">
-              <h1 className="text-lg md:text-xl font-bold bg-gradient-to-r from-green-600 to-emerald-700 bg-clip-text text-transparent">
-                {lang === 'hi' ? 'दैयरी हिसाब' : 'Dairy Hisaab'}
-              </h1>
+              <h1 className="text-2xl font-bold text-white">Dairy Hisaab</h1>
+              <p className="text-xs text-green-300/60">Dairy Management Platform</p>
             </div>
           </Link>
 
-          {/* Navigation Links */}
-          <div className="flex items-center gap-2 md:gap-4">
-            <Link
-              to="/"
-              className="text-xs md:text-sm px-3 py-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors active:scale-95 touch-none"
-            >
+          <div className="flex items-center gap-3">
+            <Link to="/" className="text-sm text-slate-300 hover:text-white transition-colors">
               {lang === 'hi' ? 'होम' : 'Home'}
             </Link>
-
+            
             {/* Language Toggle */}
-            <div className="flex gap-1.5 md:gap-2 ml-2 md:ml-4 border-l border-slate-200 pl-2 md:pl-4">
+            <div className="flex gap-1 ml-4 pl-4 border-l border-slate-700/50">
               <button
                 onClick={toggleLang}
-                className={`px-2.5 py-1.5 md:px-3 md:py-2 text-xs md:text-sm rounded-lg font-medium transition-all active:scale-95 touch-none ${
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   lang === 'hi'
-                    ? 'bg-green-600 text-white shadow-md'
-                    : 'bg-gray-100 text-slate-700 hover:bg-gray-200'
+                    ? 'bg-green-500 text-white shadow-lg shadow-green-500/30'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
-                हि
+                हिन्दी
               </button>
               <button
                 onClick={toggleLang}
-                className={`px-2.5 py-1.5 md:px-3 md:py-2 text-xs md:text-sm rounded-lg font-medium transition-all active:scale-95 touch-none ${
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   lang === 'en'
-                    ? 'bg-green-600 text-white shadow-md'
-                    : 'bg-gray-100 text-slate-700 hover:bg-gray-200'
+                    ? 'bg-green-500 text-white shadow-lg shadow-green-500/30'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
-                En
+                English
               </button>
             </div>
           </div>
         </div>
       </nav>
 
-      {/* Main Content */}
-      <div className="flex-1 flex">
-        {/* Left Panel - Brand & Benefits (Desktop) */}
-        <div className="hidden lg:flex lg:w-55% flex-col justify-between p-8 md:p-12 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-green-600 via-green-700 to-emerald-800 opacity-95" />
-          <div className="absolute top-0 right-0 w-96 h-96 bg-green-500/20 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl" />
-          
-          {/* Dairy SVG Background Pattern - VISIBLE */}
-          <div className="absolute inset-0 opacity-15 text-9xl flex items-center justify-around pointer-events-none">
-            <span>🐄</span>
-            <span>🥛</span>
-            <span>🐄</span>
-          </div>
-
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
-                <Milk className="w-8 h-8 text-white" />
+      {/* Main Content - Full Screen */}
+      <div className="relative z-10 flex-1 flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-md">
+          {/* Login Card */}
+          <div className="backdrop-blur-xl bg-slate-800/50 border border-slate-700/50 rounded-2xl shadow-2xl overflow-hidden">
+            {/* Header */}
+            <div className="relative overflow-hidden px-8 pt-8 pb-6">
+              <div className="absolute inset-0 bg-gradient-to-br from-green-500/20 to-emerald-500/20 opacity-50" />
+              <div className="relative">
+                <h2 className="text-3xl font-bold text-white mb-2">
+                  {lang === 'hi' ? 'स्वागत है' : 'Welcome Back'}
+                </h2>
+                <p className="text-slate-300 text-sm">
+                  {lang === 'hi' ? 'अपनी डेयरी को मैनेज करें' : 'Manage your dairy'}
+                </p>
               </div>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="px-8 py-8 space-y-6">
+              {/* Email */}
               <div>
-                <h1 className="text-3xl font-bold text-white">{lang === 'hi' ? 'दैयरी हिसाब' : 'Dairy Hisaab'}</h1>
-                <p className="text-green-100 text-sm">{lang === 'hi' ? 'आपकी डेयरी, आपका ड्राइवर' : 'Your Dairy, Your Driver'}</p>
-              </div>
-            </div>
-
-            <p className="text-xl text-green-100 mb-12 leading-relaxed">
-              {lang === 'hi'
-                ? 'अपनी डेयरी को डिजिटली मैनेज करें। ग्राहक, डिलीवरी, भुगतान - सब एक जगह।'
-                : 'Manage your dairy digitally. Customers, deliveries, payments - all in one place.'}
-            </p>
-
-            <div className="space-y-4">
-              <div className="flex items-center gap-4 text-white hover:translate-x-2 transition-transform">
-                <div className="p-2 bg-white/20 rounded-lg">
-                  <TrendingUp className="w-5 h-5" />
-                </div>
-                <span className="font-medium">{lang === 'hi' ? 'रीयल-टाइम ट्रैकिंग' : 'Real-time Tracking'}</span>
-              </div>
-              <div className="flex items-center gap-4 text-white hover:translate-x-2 transition-transform">
-                <div className="p-2 bg-white/20 rounded-lg">
-                  <Users className="w-5 h-5" />
-                </div>
-                <span className="font-medium">{lang === 'hi' ? '1000+ ग्राहक मैनेज करें' : 'Manage 1000+ Customers'}</span>
-              </div>
-              <div className="flex items-center gap-4 text-white hover:translate-x-2 transition-transform">
-                <div className="p-2 bg-white/20 rounded-lg">
-                  <Shield className="w-5 h-5" />
-                </div>
-                <span className="font-medium">{lang === 'hi' ? 'सुरक्षित और एनक्रिप्ट' : 'Secure & Encrypted'}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 grid grid-cols-3 gap-4 mt-auto pt-8 border-t border-white/20">
-            <div className="text-center">
-              <p className="text-3xl font-bold text-white">100+</p>
-              <p className="text-green-100 text-sm mt-1">{lang === 'hi' ? 'डेयरी' : 'Dairies'}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-3xl font-bold text-white">10K+</p>
-              <p className="text-green-100 text-sm mt-1">{lang === 'hi' ? 'ग्राहक' : 'Customers'}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-3xl font-bold text-white">24/7</p>
-              <p className="text-green-100 text-sm mt-1">{lang === 'hi' ? 'Support' : 'Support'}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Panel - Login Form */}
-        <div className="w-full lg:w-45% flex items-center justify-center p-4 md:p-6 lg:p-12">
-          <div className="w-full max-w-md">
-            {/* Mobile Brand */}
-            <div className="lg:hidden text-center mb-6 md:mb-8">
-              <div className="flex items-center justify-center gap-2 mb-3 md:mb-4">
-                <div className="p-2 bg-gradient-to-br from-green-600 to-emerald-700 rounded-lg">
-                  <Milk className="w-5 h-5 md:w-6 md:h-6 text-white" />
-                </div>
-                <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-700 bg-clip-text text-transparent">
-                  {lang === 'hi' ? 'दैयरी हिसाब' : 'Dairy Hisaab'}
-                </h1>
-              </div>
-              <p className="text-slate-600 text-sm md:text-base">{lang === 'hi' ? 'आपकी डेयरी को मैनेज करें' : 'Manage Your Dairy'}</p>
-            </div>
-
-            {/* Login Card */}
-            <div className="bg-white rounded-xl md:rounded-2xl shadow-lg md:shadow-xl p-6 md:p-8 lg:p-10">
-              <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-slate-900 mb-1 md:mb-2">
-                {lang === 'hi' ? 'स्वागत है!' : 'Welcome Back!'}
-              </h2>
-              <p className="text-slate-600 text-sm md:text-base mb-6 md:mb-8">
-                {lang === 'hi' ? 'अपना खाता में लॉगिन करें' : 'Sign in to your account'}
-              </p>
-
-              <form onSubmit={handleSubmit} className="space-y-5 md:space-y-6">
-                {/* Email Input */}
-                <div>
-                  <label className="block text-xs md:text-sm font-semibold text-slate-900 mb-2">
-                    {lang === 'hi' ? 'ईमेल' : 'Email Address'}
-                  </label>
+                <label className="block text-sm font-semibold text-slate-200 mb-2.5">
+                  {lang === 'hi' ? 'ईमेल पता' : 'Email Address'}
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input
                     type="email"
                     value={email}
@@ -197,81 +128,88 @@ export default function Login() {
                     placeholder={lang === 'hi' ? 'आपका ईमेल...' : 'your@email.com'}
                     required
                     autoFocus
-                    className="w-full px-4 py-2.5 md:py-3 text-sm md:text-base rounded-lg border-2 border-slate-200 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 transition-all bg-slate-50 text-slate-900 placeholder-slate-500 touch-none"
+                    className="w-full pl-11 pr-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
                   />
                 </div>
+              </div>
 
-                {/* Password Input */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="block text-xs md:text-sm font-semibold text-slate-900">
-                      {lang === 'hi' ? 'पासवर्ड' : 'Password'}
-                    </label>
-                    <Link
-                      to="/forgot-password"
-                      className="text-xs md:text-sm text-green-600 hover:text-green-700 font-medium transition-colors active:scale-95"
-                    >
-                      {lang === 'hi' ? 'भूल गए?' : 'Forgot?'}
-                    </Link>
-                  </div>
+              {/* Password */}
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <label className="text-sm font-semibold text-slate-200">
+                    {lang === 'hi' ? 'पासवर्ड' : 'Password'}
+                  </label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs text-green-400 hover:text-green-300 transition-colors"
+                  >
+                    {lang === 'hi' ? 'भूल गए?' : 'Forgot?'}
+                  </Link>
+                </div>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={lang === 'hi' ? 'आपका पासवर्ड...' : 'Enter password'}
+                    placeholder={lang === 'hi' ? 'पासवर्ड दर्ज करें' : 'Enter password'}
                     required
-                    className="w-full px-4 py-2.5 md:py-3 text-sm md:text-base rounded-lg border-2 border-slate-200 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 transition-all bg-slate-50 text-slate-900 placeholder-slate-500 touch-none"
+                    className="w-full pl-11 pr-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
                   />
-                </div>
-
-                {/* Error Message */}
-                {error && (
-                  <div className="p-3 md:p-4 bg-red-50 border border-red-200 rounded-lg">
-                    <p className="text-red-600 text-xs md:text-sm font-medium">{error}</p>
-                  </div>
-                )}
-
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-2.5 md:py-3 bg-gradient-to-r from-green-600 to-emerald-700 text-white text-sm md:text-base rounded-lg font-semibold hover:shadow-lg transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 flex items-center justify-center gap-2 touch-none min-h-10 md:min-h-12"
-                >
-                  {loading ? (
-                    <>
-                      <div className="w-4 h-4 md:w-5 md:h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span className="text-xs md:text-base">{lang === 'hi' ? 'लॉगिन हो रहा है...' : 'Signing in...'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-xs md:text-base">{lang === 'hi' ? 'लॉगिन करें' : 'Sign In'}</span>
-                      <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
-                    </>
-                  )}
-                </button>
-              </form>
-
-              {/* Divider */}
-              <div className="relative my-6 md:my-8">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200"></div>
-                </div>
-                <div className="relative flex justify-center text-xs md:text-sm">
-                  <span className="px-2 bg-white text-slate-600">{lang === 'hi' ? 'या' : 'OR'}</span>
                 </div>
               </div>
 
-              {/* Help Text */}
-              <p className="text-center text-slate-600 text-xs md:text-sm">
-                {lang === 'hi' ? 'सहायता के लिए admin से संपर्क करें' : 'Contact admin for account access'}
+              {/* Error */}
+              {error && (
+                <div className="p-4 bg-red-500/20 border border-red-500/50 rounded-lg">
+                  <p className="text-red-200 text-sm font-medium">{error}</p>
+                </div>
+              )}
+
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 px-4 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold rounded-lg transition-all transform hover:scale-105 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg shadow-green-500/30 flex items-center justify-center gap-2"
+              >
+                {loading ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>{lang === 'hi' ? 'लॉगिन हो रहा है...' : 'Signing in...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{lang === 'hi' ? 'लॉगिन करें' : 'Sign In'}</span>
+                    <LogIn className="w-5 h-5" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Footer */}
+            <div className="px-8 py-6 bg-slate-700/20 border-t border-slate-700/30">
+              <p className="text-center text-slate-400 text-sm">
+                {lang === 'hi' ? '📞 सहायता के लिए एडमिन से संपर्क करें' : '📞 Contact admin for assistance'}
               </p>
             </div>
+          </div>
 
-            {/* Footer Link */}
-            <p className="text-center text-slate-600 text-xs md:text-sm mt-4 md:mt-6">
-              {lang === 'hi' ? 'पहली बार यहाँ?' : 'New here?'}{' '}
-              <span className="text-green-600 font-semibold">{lang === 'hi' ? 'Admin से संपर्क करें' : 'Contact your admin'}</span>
-            </p>
+          {/* Trust Badges */}
+          <div className="mt-8 flex items-center justify-center gap-6 text-xs text-slate-400">
+            <div className="flex items-center gap-1.5">
+              <span>🔒</span>
+              <span>{lang === 'hi' ? 'सुरक्षित' : 'Secure'}</span>
+            </div>
+            <div className="w-px h-4 bg-slate-700/50" />
+            <div className="flex items-center gap-1.5">
+              <span>✓</span>
+              <span>{lang === 'hi' ? 'एनक्रिप्ट' : 'Encrypted'}</span>
+            </div>
+            <div className="w-px h-4 bg-slate-700/50" />
+            <div className="flex items-center gap-1.5">
+              <span>⚡</span>
+              <span>{lang === 'hi' ? 'तेज़' : 'Fast'}</span>
+            </div>
           </div>
         </div>
       </div>
