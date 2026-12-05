@@ -138,16 +138,16 @@ export default function Customers() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-100">
       <PageHeader
         title={t('customer.title')}
         subtitle={t('customer.subtitle')}
       />
 
-      <div className="max-w-6xl mx-auto p-6">
+      <div className="max-w-7xl mx-auto px-4 py-6 md:px-6 md:py-8">
         {/* Header with Add Button */}
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-slate-900">{t('customer.list')}</h2>
+        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900">{t('customer.list')}</h2>
           <Button
             onClick={() => {
               setShowForm(true)
