@@ -93,11 +93,21 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* Right - Hero Image */}
+          {/* Right - Hero Image with Dairy Pattern */}
           <div className="relative">
             <div className="absolute inset-0 bg-gradient-to-r from-green-400/20 to-blue-400/20 rounded-3xl blur-3xl" />
-            <div className="relative bg-gradient-to-br from-green-500 to-green-700 rounded-3xl p-8 shadow-2xl">
-              <div className="bg-white rounded-2xl p-8 space-y-6">
+            <div className="relative bg-gradient-to-br from-green-500 to-green-700 rounded-3xl p-8 shadow-2xl overflow-hidden">
+              {/* Dairy SVG Background */}
+              <svg className="absolute inset-0 w-full h-full opacity-20" preserveAspectRatio="none">
+                <defs>
+                  <pattern id="dairy-hero" patternUnits="userSpaceOnUse" width="100" height="100">
+                    <text x="10" y="50" fontSize="60" fill="white">🐄</text>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#dairy-hero)" />
+              </svg>
+              
+              <div className="bg-white rounded-2xl p-8 space-y-6 relative z-10">
                 {/* Dashboard Preview */}
                 <div className="bg-gradient-to-br from-slate-100 to-slate-50 rounded-xl p-6 space-y-3">
                   <div className="flex items-center gap-3">
@@ -118,11 +128,11 @@ export default function Landing() {
                 {/* Features Quick View */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-green-50 rounded-lg p-3 text-center">
-                    <Users className="w-5 h-5 text-green-600 mx-auto mb-1" />
+                    <span className="text-2xl block mb-1">🐄</span>
                     <p className="text-xs font-semibold text-slate-900">{language === 'hi' ? 'ग्राहक' : 'Customers'}</p>
                   </div>
                   <div className="bg-blue-50 rounded-lg p-3 text-center">
-                    <TrendingUp className="w-5 h-5 text-blue-600 mx-auto mb-1" />
+                    <span className="text-2xl block mb-1">🥛</span>
                     <p className="text-xs font-semibold text-slate-900">{language === 'hi' ? 'बिक्रय' : 'Sales'}</p>
                   </div>
                 </div>
