@@ -151,11 +151,6 @@ export default function App() {
             } />
 
             {/* Default redirects */}
-            <Route path="/" element={
-              auth.isLoggedIn
-                ? <Navigate to={auth.isAdmin ? '/admin' : '/dashboard'} replace />
-                : <Landing />
-            } />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
