@@ -4,7 +4,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useTranslation } from '../../hooks/useTranslation'
 import { api } from '../../lib/api'
 import PageHeader from '../../components/PageHeader'
-import { Users, IndianRupee, ArrowRight } from 'lucide-react'
+import { Users, IndianRupee, ArrowRight, TrendingUp } from 'lucide-react'
 import { useState, useEffect } from 'react'
 
 export default function OwnerDashboard() {
@@ -64,12 +64,12 @@ export default function OwnerDashboard() {
   }, [customers])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-100">
       <PageHeader title={t('dashboard.title')} subtitle={`${t('dashboard.welcome')} ${user?.name}!`} />
 
-      <div className="max-w-7xl mx-auto p-6 space-y-6">
-        {/* Header Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="max-w-7xl mx-auto px-4 py-6 md:px-6 md:py-8 space-y-6">
+        {/* Header Stats - 3 Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
           <StatCard
             icon={Users}
             label={t('dashboard.total_customers')}
@@ -83,7 +83,7 @@ export default function OwnerDashboard() {
             color="green"
           />
           <StatCard
-            icon={IndianRupee}
+            icon={TrendingUp}
             label={t('dashboard.total_milk_month')}
             value={`${customerData.reduce((sum, c) => sum + (c.ledger?.summary?.totalMilk || 0), 0).toFixed(1)}L`}
             color="emerald"
@@ -91,12 +91,18 @@ export default function OwnerDashboard() {
         </div>
 
         {/* Customers List with their Data */}
-        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">{t('dashboard.all_customers')}</h2>
-          <p className="text-slate-600 mb-6">{t('dashboard.click_customer')}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl md:text-2xl font-bold text-slate-900">{t('dashboard.all_customers')}</h2>
+            <span className="text-sm text-slate-500">{customers.length} {t('dashboard.total_customers')}</span>
+          </div>
+          <p className="text-slate-600 text-sm md:text-base">{t('dashboard.click_customer')}</p>
           
           {loading ? (
-            <div className="text-center py-8 text-slate-500">{t('common.loading')}</div>
+            <div className="text-center py-12 text-slate-500">
+              <div className="inline-block w-8 h-8 border-4 border-green-200 border-t-green-600 rounded-full animate-spin mb-2"></div>
+              <p>{t('common.loading')}</p>
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">

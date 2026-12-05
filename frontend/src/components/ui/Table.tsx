@@ -6,6 +6,7 @@ interface Column<T> {
   render?: (row: T) => React.ReactNode
   sortable?: boolean
   className?: string
+  mobileHidden?: boolean
 }
 
 interface TableProps<T> {
@@ -26,7 +27,7 @@ export function Table<T extends Record<string, any>>({
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="p-8 text-center text-gray-500">लोड हो रहा है...</div>
+        <div className="p-6 md:p-8 text-center text-gray-500 text-sm md:text-base">लोड हो रहा है...</div>
       </div>
     )
   }
@@ -34,23 +35,25 @@ export function Table<T extends Record<string, any>>({
   if (data.length === 0) {
     return (
       <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="p-8 text-center text-gray-500">{emptyMessage}</div>
+        <div className="p-6 md:p-8 text-center text-gray-500 text-sm md:text-base">{emptyMessage}</div>
       </div>
     )
   }
 
   return (
     <div className="bg-white rounded-lg shadow overflow-x-auto">
-      <table className="w-full">
+      <table className="w-full text-sm md:text-base">
         <thead className="bg-gray-50 border-b border-gray-200">
           <tr>
             {columns.map((col) => (
-              <th
-                key={col.key}
-                className={`px-4 py-3 text-left text-sm font-semibold text-gray-700 ${col.className || ''}`}
-              >
-                {col.label}
-              </th>
+              !col.mobileHidden && (
+                <th
+                  key={col.key}
+                  className={`px-3 py-2 md:px-4 md:py-3 text-left text-xs md:text-sm font-semibold text-gray-700 ${col.className || ''}`}
+                >
+                  {col.label}
+                </th>
+              )
             ))}
           </tr>
         </thead>
@@ -58,13 +61,15 @@ export function Table<T extends Record<string, any>>({
           {data.map((row, idx) => (
             <tr
               key={idx}
-              className={onRowClick ? 'cursor-pointer hover:bg-gray-50' : ''}
+              className={`${onRowClick ? 'cursor-pointer hover:bg-gray-50 active:bg-gray-100' : ''} touch-none`}
               onClick={() => onRowClick?.(row)}
             >
               {columns.map((col) => (
-                <td key={col.key} className={`px-4 py-3 text-sm ${col.className || ''}`}>
-                  {col.render ? col.render(row) : row[col.key]}
-                </td>
+                !col.mobileHidden && (
+                  <td key={col.key} className={`px-3 py-2 md:px-4 md:py-3 text-xs md:text-sm ${col.className || ''}`}>
+                    {col.render ? col.render(row) : row[col.key]}
+                  </td>
+                )
               ))}
             </tr>
           ))}

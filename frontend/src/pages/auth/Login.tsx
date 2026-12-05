@@ -39,10 +39,10 @@ export default function Login() {
   return (
     <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-green-50 to-blue-50">
       {/* Language Toggle - Top Right */}
-      <div className="fixed top-6 right-6 z-50 flex gap-2">
+      <div className="fixed top-3 right-3 md:top-6 md:right-6 z-50 flex gap-2">
         <button
           onClick={toggleLang}
-          className={`px-4 py-2 rounded-lg font-medium transition-all ${
+          className={`px-3 py-1.5 md:px-4 md:py-2 text-sm md:text-base rounded-lg font-medium transition-all active:scale-95 touch-none ${
             lang === 'hi'
               ? 'bg-green-600 text-white shadow-lg'
               : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'
@@ -52,7 +52,7 @@ export default function Login() {
         </button>
         <button
           onClick={toggleLang}
-          className={`px-4 py-2 rounded-lg font-medium transition-all ${
+          className={`px-3 py-1.5 md:px-4 md:py-2 text-sm md:text-base rounded-lg font-medium transition-all active:scale-95 touch-none ${
             lang === 'en'
               ? 'bg-green-600 text-white shadow-lg'
               : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'
@@ -129,34 +129,34 @@ export default function Login() {
       </div>
 
       {/* Right Panel - Login Form */}
-      <div className="w-full lg:w-45% flex items-center justify-center p-6 lg:p-12">
+      <div className="w-full lg:w-45% flex items-center justify-center p-4 md:p-6 lg:p-12">
         <div className="w-full max-w-md">
           {/* Mobile Brand */}
-          <div className="lg:hidden text-center mb-8">
-            <div className="flex items-center justify-center gap-2 mb-4">
+          <div className="lg:hidden text-center mb-6 md:mb-8">
+            <div className="flex items-center justify-center gap-2 mb-3 md:mb-4">
               <div className="p-2 bg-gradient-to-br from-green-600 to-emerald-700 rounded-lg">
-                <Milk className="w-6 h-6 text-white" />
+                <Milk className="w-5 h-5 md:w-6 md:h-6 text-white" />
               </div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-700 bg-clip-text text-transparent">
+              <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-700 bg-clip-text text-transparent">
                 {lang === 'hi' ? 'दैयरी हिसाब' : 'Dairy Hisaab'}
               </h1>
             </div>
-            <p className="text-slate-600">{lang === 'hi' ? 'आपकी डेयरी को मैनेज करें' : 'Manage Your Dairy'}</p>
+            <p className="text-slate-600 text-sm md:text-base">{lang === 'hi' ? 'आपकी डेयरी को मैनेज करें' : 'Manage Your Dairy'}</p>
           </div>
 
           {/* Login Card */}
-          <div className="bg-white rounded-2xl shadow-xl p-8 md:p-10">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">
+          <div className="bg-white rounded-xl md:rounded-2xl shadow-lg md:shadow-xl p-6 md:p-8 lg:p-10">
+            <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-slate-900 mb-1 md:mb-2">
               {lang === 'hi' ? 'स्वागत है!' : 'Welcome Back!'}
             </h2>
-            <p className="text-slate-600 mb-8">
+            <p className="text-slate-600 text-sm md:text-base mb-6 md:mb-8">
               {lang === 'hi' ? 'अपना खाता में लॉगिन करें' : 'Sign in to your account'}
             </p>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-5 md:space-y-6">
               {/* Email Input */}
               <div>
-                <label className="block text-sm font-semibold text-slate-900 mb-2">
+                <label className="block text-xs md:text-sm font-semibold text-slate-900 mb-2">
                   {lang === 'hi' ? 'ईमेल' : 'Email Address'}
                 </label>
                 <input
@@ -166,19 +166,19 @@ export default function Login() {
                   placeholder={lang === 'hi' ? 'आपका ईमेल...' : 'your@email.com'}
                   required
                   autoFocus
-                  className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-green-600 focus:outline-none transition-colors bg-slate-50 text-slate-900 placeholder-slate-500"
+                  className="w-full px-4 py-2.5 md:py-3 text-sm md:text-base rounded-lg border-2 border-slate-200 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 transition-all bg-slate-50 text-slate-900 placeholder-slate-500 touch-none"
                 />
               </div>
 
               {/* Password Input */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-semibold text-slate-900">
+                  <label className="block text-xs md:text-sm font-semibold text-slate-900">
                     {lang === 'hi' ? 'पासवर्ड' : 'Password'}
                   </label>
                   <Link
                     to="/forgot-password"
-                    className="text-sm text-green-600 hover:text-green-700 font-medium transition-colors"
+                    className="text-xs md:text-sm text-green-600 hover:text-green-700 font-medium transition-colors active:scale-95"
                   >
                     {lang === 'hi' ? 'भूल गए?' : 'Forgot?'}
                   </Link>
@@ -189,14 +189,14 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={lang === 'hi' ? 'आपका पासवर्ड...' : 'Enter password'}
                   required
-                  className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-green-600 focus:outline-none transition-colors bg-slate-50 text-slate-900 placeholder-slate-500"
+                  className="w-full px-4 py-2.5 md:py-3 text-sm md:text-base rounded-lg border-2 border-slate-200 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 transition-all bg-slate-50 text-slate-900 placeholder-slate-500 touch-none"
                 />
               </div>
 
               {/* Error Message */}
               {error && (
-                <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                  <p className="text-red-600 text-sm font-medium">{error}</p>
+                <div className="p-3 md:p-4 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-red-600 text-xs md:text-sm font-medium">{error}</p>
                 </div>
               )}
 
@@ -204,40 +204,40 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-gradient-to-r from-green-600 to-emerald-700 text-white rounded-lg font-semibold hover:shadow-lg transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
+                className="w-full py-2.5 md:py-3 bg-gradient-to-r from-green-600 to-emerald-700 text-white text-sm md:text-base rounded-lg font-semibold hover:shadow-lg transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 flex items-center justify-center gap-2 touch-none min-h-10 md:min-h-12"
               >
                 {loading ? (
                   <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    {lang === 'hi' ? 'लॉगिन हो रहा है...' : 'Signing in...'}
+                    <div className="w-4 h-4 md:w-5 md:h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="text-xs md:text-base">{lang === 'hi' ? 'लॉगिन हो रहा है...' : 'Signing in...'}</span>
                   </>
                 ) : (
                   <>
-                    {lang === 'hi' ? 'लॉगिन करें' : 'Sign In'}
-                    <ArrowRight className="w-5 h-5" />
+                    <span className="text-xs md:text-base">{lang === 'hi' ? 'लॉगिन करें' : 'Sign In'}</span>
+                    <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                   </>
                 )}
               </button>
             </form>
 
             {/* Divider */}
-            <div className="relative my-8">
+            <div className="relative my-6 md:my-8">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-slate-200"></div>
               </div>
-              <div className="relative flex justify-center text-sm">
+              <div className="relative flex justify-center text-xs md:text-sm">
                 <span className="px-2 bg-white text-slate-600">{lang === 'hi' ? 'या' : 'OR'}</span>
               </div>
             </div>
 
             {/* Help Text */}
-            <p className="text-center text-slate-600 text-sm">
+            <p className="text-center text-slate-600 text-xs md:text-sm">
               {lang === 'hi' ? 'सहायता के लिए admin से संपर्क करें' : 'Contact admin for account access'}
             </p>
           </div>
 
           {/* Footer Link */}
-          <p className="text-center text-slate-600 text-sm mt-6">
+          <p className="text-center text-slate-600 text-xs md:text-sm mt-4 md:mt-6">
             {lang === 'hi' ? 'पहली बार यहाँ?' : 'New here?'}{' '}
             <span className="text-green-600 font-semibold">{lang === 'hi' ? 'Admin से संपर्क करें' : 'Contact your admin'}</span>
           </p>
